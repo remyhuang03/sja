@@ -1,4 +1,4 @@
-name: Frontend CI and deployment
+name: SJA CI and deployment
 on:
   pull_request:
   push:
@@ -7,27 +7,65 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: frontend-${{ github.ref }}
+  group: sja-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  verify:
+  frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.0.0
         with:
-          node-version: '24.21.0'
+          node-version: '24.23.0'
           cache: npm
       - run: npm ci
       - run: npm run lint
       - run: npm run test:icons
+      - run: node --test scripts/sync-extension-catalog.test.mjs
       - run: npm run check:i18n
       - run: npm run typecheck
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: sja_test
+          POSTGRES_USER: sja
+          POSTGRES_PASSWORD: test-only-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sja -d sja_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://sja:test-only-password@localhost:5432/sja_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+  images:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build -t sja-backend:${{ github.sha }} ./backend
       - run: docker build -t sja-frontend:${{ github.sha }} .
-      - name: Deploy verified image
+      - name: Deploy verified images
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -41,5 +79,8 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/sja
           chmod 600 ~/.ssh/sja
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          docker save sja-frontend:${{ github.sha }} | gzip | ssh -i ~/.ssh/sja -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "frontend ${{ github.sha }}"
+          for service in backend frontend; do
+            docker save "sja-${service}:${{ github.sha }}" | gzip | ssh -i ~/.ssh/sja -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "$service ${{ github.sha }}"
+          done
+          curl --fail --retry 5 --retry-delay 3 https://sja.remya.top/api/readyz >/dev/null
           curl --fail --retry 5 --retry-delay 3 https://sja.remya.top/ >/dev/null

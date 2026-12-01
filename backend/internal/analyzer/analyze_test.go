@@ -63,7 +63,7 @@ func TestComparisonAndEscape(t *testing.T) {
 		t.Fatalf("changed project: %+v", c)
 	}
 	r := Report{CategoryCount: map[string]int{"<script>alert(1)</script>": 1}, TotalBlockCount: 1}
-	svg := string(SVG(r, "desc", "top12"))
+	svg := string(SVG(r, SVGOptions{Order: "desc", Mode: "top12"}))
 	if strings.Contains(svg, "<script>") {
 		t.Fatal("unescaped SVG")
 	}
@@ -89,7 +89,7 @@ func TestLocalizedSVG(t *testing.T) {
 		{"zh", "SJA 作品分析报告", "运动"},
 		{"zh-Hant", "SJA 作品分析報告", "運動"},
 	} {
-		svg := string(SVG(report, "desc", "top12", tc.locale))
+		svg := string(SVG(report, SVGOptions{Order: "desc", Mode: "top12", Locale: tc.locale}))
 		if !strings.Contains(svg, tc.title) || !strings.Contains(svg, tc.label) {
 			t.Fatalf("Missing %s translations: %s", tc.locale, svg)
 		}

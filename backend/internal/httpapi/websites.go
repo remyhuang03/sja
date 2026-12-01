@@ -12,8 +12,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/remyhuang03/sja-backend/internal/favicon"
-	"github.com/remyhuang03/sja-backend/internal/store"
+	"github.com/remyhuang03/sja/backend/internal/favicon"
+	"github.com/remyhuang03/sja/backend/internal/store"
 )
 
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {

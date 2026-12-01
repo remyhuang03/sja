@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/remyhuang03/sja-backend/internal/store"
+	"github.com/remyhuang03/sja/backend/internal/store"
 )
 
 func TestApplicationReviewFlow(t *testing.T) {

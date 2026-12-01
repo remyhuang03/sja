@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/remyhuang03/sja-backend/internal/analyzer"
-	"github.com/remyhuang03/sja-backend/internal/favicon"
-	"github.com/remyhuang03/sja-backend/internal/localize"
-	"github.com/remyhuang03/sja-backend/internal/store"
+	"github.com/remyhuang03/sja/backend/internal/analyzer"
+	"github.com/remyhuang03/sja/backend/internal/favicon"
+	"github.com/remyhuang03/sja/backend/internal/localize"
+	"github.com/remyhuang03/sja/backend/internal/store"
 )
 
 type Server struct {
@@ -176,9 +176,14 @@ func (s *Server) analyze(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "排序参数无效")
 		return
 	}
-	mode, ok := option(r.FormValue("is_high_rank_cate"), map[string]string{"": "top12", "0": "classic", "1": "top12", "top12": "top12", "classic": "classic"})
+	mode, ok := option(r.FormValue("is_high_rank_cate"), map[string]string{"": "top12", "0": "classic", "1": "top12", "top12": "top12", "classic": "classic", "top24": "top24", "summary": "summary"})
 	if !ok {
 		fail(w, 400, "分类参数无效")
+		return
+	}
+	theme, ok := option(r.FormValue("report_theme"), map[string]string{"": "dark", "dark": "dark", "light": "light"})
+	if !ok {
+		fail(w, 400, "报告主题无效")
 		return
 	}
 	data, name, err := upload(r, "file")
@@ -202,12 +207,17 @@ func (s *Server) analyze(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	if err = os.WriteFile(filepath.Join(s.DataDir, "reports", token), analyzer.SVG(report, order, mode, localize.Locale(r)), 0644); err != nil {
+	locale := localize.Locale(r)
+	svg := analyzer.SVG(report, analyzer.SVGOptions{Mode: mode, Order: order, Theme: theme, Locale: locale})
+	if err = os.WriteFile(filepath.Join(s.DataDir, "reports", token), svg, 0644); err != nil {
 		_ = os.Remove(source)
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"status": "ok", "token": "/api/report-img?stamp=" + token, "report": report})
+	writeJSON(w, 200, map[string]any{
+		"status": "ok", "token": "/api/report-img?stamp=" + token, "report": report,
+		"category_labels": analyzer.CategoryLabels(report, locale),
+	})
 }
 func (s *Server) compare(w http.ResponseWriter, r *http.Request) {
 	if !multipart(w, r, 97<<20) {

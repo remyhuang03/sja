@@ -9,19 +9,22 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/remyhuang03/sja/backend/internal/analyzer"
 )
 
 const uploadRetention = 30 * 24 * time.Hour
 
-var uploadName = regexp.MustCompile(`^[0-9]+_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(_original|_compared)?\.(sb3|cc3|json)$`)
+var uploadID = regexp.MustCompile(`^[0-9]+_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(_original|_compared)?$`)
 
 // saveUpload retains accepted source bytes privately, using a server-generated identifier.
 // Analysis sources share their report's identifier; comparison sources share a pair identifier.
 func (s *Server) saveUpload(id string, data []byte, originalName string) (string, error) {
-	name := id + strings.ToLower(filepath.Ext(originalName))
-	if !uploadName.MatchString(name) {
+	extension := analyzer.ProjectFileExtension(originalName)
+	if extension == "" || !uploadID.MatchString(id) {
 		return "", fmt.Errorf("invalid retained upload name")
 	}
+	name := id + extension
 	dir := filepath.Join(s.DataDir, "uploads")
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return "", err
@@ -55,7 +58,8 @@ func (s *Server) cleanupUploads(now time.Time) {
 		return
 	}
 	for _, entry := range entries {
-		if !uploadName.MatchString(entry.Name()) || entry.Type()&os.ModeSymlink != 0 {
+		extension := analyzer.ProjectFileExtension(entry.Name())
+		if extension == "" || !uploadID.MatchString(strings.TrimSuffix(entry.Name(), extension)) || entry.Type()&os.ModeSymlink != 0 {
 			continue
 		}
 		info, err := entry.Info()

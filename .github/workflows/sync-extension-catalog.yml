@@ -1,0 +1,64 @@
+name: Sync extension catalog
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sja-extension-catalog
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.23.0'
+          cache: npm
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/sync-extension-catalog.test.mjs
+      - name: Generate catalog from upstream source
+        shell: bash
+        run: node scripts/sync-extension-catalog.mjs | tee "$RUNNER_TEMP/sja-catalog-sources"
+      - run: go test ./internal/analyzer
+        working-directory: backend
+      - name: Open or update catalog pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          branch=automation/extension-catalog
+          catalog=backend/internal/analyzer/data/extension_hats.txt
+          pr=$(gh pr list --base "$BASE_BRANCH" --head "$branch" --json number --jq '.[0].number // empty')
+          if git diff --quiet -- "$catalog"; then
+            if [[ -n "$pr" ]]; then gh pr close "$pr"; fi
+            exit 0
+          fi
+          lease=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$catalog"
+          git commit -m 'Refresh upstream extension hat opcodes'
+          git push --force-with-lease="refs/heads/$branch:$lease" origin "HEAD:refs/heads/$branch"
+          body="$RUNNER_TEMP/sja-catalog-pr-body"
+          {
+            printf 'Refresh the statically extracted Gandi IDE and TurboWarp hat opcodes. The extractor and Go analyzer tests passed.\n\n'
+            sed 's/^/    /' "$RUNNER_TEMP/sja-catalog-sources"
+          } > "$body"
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --body-file "$body"
+          else
+            gh pr create --base "$BASE_BRANCH" --head "$branch" --title 'Refresh extension hat catalog' --body-file "$body"
+          fi

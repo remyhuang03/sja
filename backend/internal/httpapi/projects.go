@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/remyhuang03/sja-backend/internal/store"
+	"github.com/remyhuang03/sja/backend/internal/store"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )

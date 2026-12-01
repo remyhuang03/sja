@@ -12,7 +12,7 @@ interface RouteTransitionProps {
 function TopProgress({ state }: { state: 'idle' | 'animating' | 'done' }) {
   // idle: hidden; animating: grow; done: full width then fade out
   return (
-    <div className="pointer-events-none fixed left-0 top-0 z-[200] h-0.5 w-full" aria-hidden="true">
+    <div className="pointer-events-none fixed left-0 top-0 z-[200] h-0.5 w-full motion-reduce:hidden" aria-hidden="true">
       <div
         className={
           `h-full bg-primary will-change-transform ${
@@ -61,7 +61,7 @@ export default function RouteTransition({ children }: RouteTransitionProps) {
           key={pathname}
           className="min-h-full"
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12, filter: "blur(4px)" }}
-          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, filter: "blur(4px)" }}
           transition={{ duration: prefersReducedMotion ? 0.15 : 0.45, ease: [0.4, 0.2, 0.2, 1] }}
         >

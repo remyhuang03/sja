@@ -17,7 +17,7 @@ Submissions and published projects share one database. Reviews lock the applicat
 
 ## Run
 
-Use `compose.yaml` in the adjacent frontend repository to start PostgreSQL, backend, and frontend together.
+Use [`compose.yaml`](../compose.yaml) at the repository root to start PostgreSQL, backend, and frontend together.
 
 Standalone development requires Go 1.27 and PostgreSQL 18:
 
@@ -37,7 +37,7 @@ Accepted original projects from analysis and comparison are retained privately f
 | --- | --- | --- |
 | GET | `/api/healthz` | Process liveness |
 | GET | `/api/readyz` | PostgreSQL readiness |
-| POST | `/api/v2/analyze` | Multipart `file`, `is_sort`, `is_high_rank_cate`; returns a report URL in `token` and statistics in `report` |
+| POST | `/api/v2/analyze` | Multipart `file`, optional `is_sort`, `is_high_rank_cate`, and `report_theme`. Returns a report URL in `token`, statistics in `report`, and display labels and colors in `category_labels`. |
 | GET | `/api/report-img?stamp=...` | SVG report |
 | POST | `/api/v2/compare` | Multipart `original`, `compared`; returns similarity and both reports in `data` |
 | POST | `/api/v2/project-display-apply` | Multipart `meta` JSON, `cover`, `avatar`; returns HTTP 201 and an application ID |
@@ -46,7 +46,7 @@ Accepted original projects from analysis and comparison are retained privately f
 | POST | `/api/v2/project-display-review` | Administrator JSON: `id`, `status`, `notes` |
 | GET | `/api/media/{id}/{file}` | Image: `cover.png` or `avatar.png` |
 
-Sort options are `desc`, `asc`, and `none`. Category modes are `top12` and `classic`. Legacy `0` and `1` values remain accepted. Active scripts begin at event hats or custom block definitions recognized by the block catalog. Physical blocks unreachable from active scripts still count toward the total.
+Sort options are `desc` (default), `asc`, and `none`. Category modes are `top12` (default), `top24`, `classic`, and `summary`. Legacy `0` and `1` values remain accepted. Themes are `dark` (default) and `light`. Active scripts begin at event hats or custom block definitions recognized by the block catalog. Physical blocks unreachable from active scripts still count toward the total.
 
 The `sja_locale` cookie selects `zh`, `zh-Hant`, `en`, or `ja`, with Chinese as the default. API clients can send `X-SJA-Locale` when no valid cookie is present. Error messages, submission/review confirmations, and generated SVG reports use that locale. Reports retain their original language. User-submitted names, descriptions, and review notes are never automatically translated.
 
@@ -64,7 +64,9 @@ Example `meta`:
 
 Covers are limited to 5 MiB; avatars to 2 MiB. Accepted formats are JPEG, PNG, and WebP, with each side at most 4096 pixels and at most 12,000,000 pixels total. Provide 1–10 project links and exactly one default. Reviews transition only from `pending` to `approved` or `rejected`; repeated reviews return HTTP 409. Rejections require notes.
 
-Comparison uses multiset Dice coefficients for opcodes and adjacent opcode pairs. It ignores IDs, positions, input constants, assets, and sprite names. The components have equal weight unless both projects have no edges, in which case only opcode similarity is used. This is a structural screening tool, not a semantic comparison or independent proof of plagiarism.
+Comparison matches normalized local block fingerprints. Each non-shadow object block anchors a window of up to four consecutive blocks. The fingerprint keeps opcode order and the opcodes and input slots of immediate branch and reporter children, including inline variable/list reporters. IDs, names, editor coordinates, and literal values are ignored. Custom procedure call arguments contribute a multiset of child opcodes because their input slots have generated IDs. The code score weights multiset Dice of block types at 25% and structural fingerprints at 75%. Directional coverage gives the number of matched fingerprints against each project's total, with repeated fingerprints counted at most as often as they occur on both sides. [Winnowing paper](https://theory.stanford.edu/~aiken/publications/papers/sigmod03.pdf) · [JPlag paper](https://www.jucs.org/jucs_8_11/finding_plagiarisms_among_a/Prechelt_L.html)
+
+A single block can contribute to the score, while evidence lists require at least two consecutive blocks or one block with a non-shadow input. Evidence windows can overlap. Review sample locations and shared templates before drawing conclusions, especially for short scripts, common tutorials, and samples from different editors with different block vocabularies. Empty code has no matching evidence. Costume and sound fingerprint matches are separate. The comparison uses manifest hashes or digests normalized by the format adapter. It reports media coverage when fingerprints exist and a media score only when both sides have usable fingerprints. The analyzer does not open archived media, fetch remote assets, or verify the assets named by the manifest. [Scratch 3 manifest schema](https://github.com/scratchfoundation/scratch-parser/blob/master/lib/sb3_definitions.json)
 
 ## Tests and releases
 
@@ -76,7 +78,7 @@ TEST_DATABASE_URL='postgresql://sja:password@localhost:5432/sja_test?sslmode=dis
 
 Database integration tests skip when `TEST_DATABASE_URL` is unset. They create and clean isolated schemas and verify repeatable migrations, concurrent review, and consistent publication. Use a dedicated test database. GitHub Actions provides PostgreSQL, runs all checks, and deploys verified `main` commits.
 
-Frontend and backend communicate through same-origin `/api`; no CORS allowlist is needed. See the [deployment guide](https://github.com/remyhuang03/sja-frontend/blob/main/deploy/README.md). Contact: [me@remya.top](mailto:me@remya.top).
+Frontend and backend communicate through same-origin `/api`. See the [deployment guide](../deploy/README.md) and [project format reference](../docs/project-formats.md).
 
 ## Resource submissions and image normalization
 

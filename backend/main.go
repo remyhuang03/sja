@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/remyhuang03/sja-backend/internal/httpapi"
-	"github.com/remyhuang03/sja-backend/internal/store"
+	"github.com/remyhuang03/sja/backend/internal/httpapi"
+	"github.com/remyhuang03/sja/backend/internal/store"
 )
 
 func main() {

@@ -53,3 +53,26 @@ func TestRetentionKeepsReportsAndRemovesOnlyExpiredSources(t *testing.T) {
 		}
 	}
 }
+
+func TestRetentionUsesAllSupportedProjectSuffixes(t *testing.T) {
+	s := New(nil, t.TempDir(), "")
+	now := time.Now()
+	expired := now.Add(-uploadRetention)
+	var paths []string
+	for _, suffix := range []string{".PMP", ".BCM", ".BCM4", ".BCMKN", ".BCMKNK", ".BCMKNH"} {
+		path, err := s.saveUpload("100_00000000-0000-4000-8000-000000000003_original", []byte("source"), "project"+suffix)
+		if err != nil {
+			t.Fatalf("retain %s: %v", suffix, err)
+		}
+		if err := os.Chtimes(path, expired, expired); err != nil {
+			t.Fatal(err)
+		}
+		paths = append(paths, path)
+	}
+	s.cleanupUploads(now)
+	for _, path := range paths {
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Fatalf("expired source %s was not removed: %v", path, err)
+		}
+	}
+}
