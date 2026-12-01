@@ -5,9 +5,20 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { defaultImageSettings } from "@/app/analyze/report";
 import FileUploadZone from "@/app/components/FileUploadZone";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useRequestJSON } from "@/lib/api";
 import {
@@ -23,6 +34,14 @@ import {
 } from "@/lib/showcase";
 
 type HistoryPage = { items: HistoryReport[]; next_cursor: string | null };
+
+const sourceOptions = [
+  { value: "none", label: "notesOnly" },
+  { value: "upload", label: "uploadProject" },
+  { value: "history", label: "chooseSaved" },
+] as const;
+
+type ReportSource = (typeof sourceOptions)[number]["value"];
 
 function SavedReportSelect({
   value,
@@ -67,27 +86,45 @@ function SavedReportSelect({
   return (
     <div className="space-y-2">
       <Label htmlFor="showcase-history-report">{showcase("savedReport")}</Label>
-      <select
-        id="showcase-history-report"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
+      <Select
+        value={value || "unselected"}
+        onValueChange={(id) => onChange(id === "unselected" ? "" : id)}
         disabled={disabled || result.state !== "ready"}
-        className="bg-card border-input block h-10 w-full min-w-0 rounded-md border px-2 text-sm disabled:opacity-70"
       >
-        <option value="">
-          {showcase(result.state === "loading" ? "loading" : "selectReport")}
-        </option>
-        {initialId && !items.some((item) => item.id === initialId) && (
-          <option value={initialId}>{showcase("linkedReport")}</option>
-        )}
-        {items.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.title} (
-            {format.dateTime(new Date(item.created_at), { dateStyle: "short" })}
-            )
-          </option>
-        ))}
-      </select>
+        <SelectTrigger
+          id="showcase-history-report"
+          className="h-11 min-w-0 text-start shadow-none"
+        >
+          <SelectValue
+            placeholder={showcase(
+              result.state === "loading" ? "loading" : "selectReport",
+            )}
+          />
+        </SelectTrigger>
+        <SelectContent className="w-[var(--radix-select-trigger-width)]">
+          <SelectItem value="unselected">
+            {showcase(result.state === "loading" ? "loading" : "selectReport")}
+          </SelectItem>
+          {initialId && !items.some((item) => item.id === initialId) && (
+            <SelectItem value={initialId}>
+              {showcase("linkedReport")}
+            </SelectItem>
+          )}
+          {items.map((item) => (
+            <SelectItem
+              key={item.id}
+              value={item.id}
+              className="min-h-9 [&>span:last-child]:truncate"
+            >
+              {item.title} (
+              {format.dateTime(new Date(item.created_at), {
+                dateStyle: "short",
+              })}
+              )
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {result.state === "error" && (
         <Button type="button" variant="ghost" size="sm" onClick={reload}>
           {history("retry")}
@@ -132,7 +169,7 @@ export default function ShowcaseVersions({
   const locale = useLocale();
   const format = useFormatter();
   const request = useRequestJSON();
-  const [source, setSource] = useState<"none" | "history" | "upload">(
+  const [source, setSource] = useState<ReportSource>(
     reportId ? "history" : "none",
   );
   const [historyId, setHistoryId] = useState(reportId ?? "");
@@ -207,174 +244,180 @@ export default function ShowcaseVersions({
   }
 
   return (
-    <section
+    <Card
       id="versions"
-      className="min-w-0 space-y-5 border-t pt-6"
+      role="region"
+      className="min-w-0 shadow-none"
       aria-labelledby="showcase-version-heading"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2
-          id="showcase-version-heading"
-          className="font-[family-name:var(--font-sja-display)] text-2xl font-semibold"
-        >
-          {showcase("versions")}
-        </h2>
-        {page.published &&
-          page.versions.some((version) => version.image_url) && (
-            <a
-              href={showcaseLatestReportPath(page.id)}
-              className="text-primary inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline"
-            >
-              {showcase("latestReport")}
-              <ArrowUpRight className="size-3.5" aria-hidden />
-            </a>
-          )}
-      </div>
-      <p className="text-muted-foreground text-sm">{showcase("versionHint")}</p>
-      {page.versions.length > 0 && (
-        <ol className="divide-border divide-y border-y">
-          {page.versions.map((entry, index) => (
-            <li key={entry.id} className="grid gap-1 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium [overflow-wrap:anywhere]">
-                  {entry.version}
-                  {index === 0 && (
-                    <span className="text-primary ms-2 text-xs">
-                      {showcase("latest")}
-                    </span>
-                  )}
-                </span>
-                <time
-                  dateTime={entry.created_at}
-                  className="text-muted-foreground text-xs"
-                >
-                  {format.dateTime(new Date(entry.created_at), {
-                    dateStyle: "medium",
-                  })}
-                </time>
-              </div>
-              {entry.notes && (
-                <p className="text-muted-foreground text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">
-                  {entry.notes}
-                </p>
-              )}
-              {entry.image_url && (
-                <a
-                  href={entry.image_url}
-                  className="text-primary w-fit text-sm underline-offset-4 hover:underline"
-                >
-                  {showcase("openReport")}
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      <form onSubmit={attach} className="bg-card min-w-0 border p-4 sm:p-5">
-        <fieldset disabled={Boolean(busy)} className="min-w-0 space-y-4">
-          <legend className="float-start mb-3 w-full text-base font-semibold">
-            {showcase("newVersion")}
-          </legend>
-          <div className="clear-both space-y-2">
-            <Label htmlFor="showcase-version-label">
-              {showcase("versionLabel")}
-            </Label>
-            <Input
-              id="showcase-version-label"
-              maxLength={40}
-              autoComplete="off"
-              required
-              placeholder="1.0"
-              value={version}
-              onChange={(event) => setVersion(event.currentTarget.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="showcase-version-notes">
-              {showcase("versionNotes")}
-            </Label>
-            <Textarea
-              id="showcase-version-notes"
-              maxLength={1000}
-              rows={3}
-              value={notes}
-              onChange={(event) => setNotes(event.currentTarget.value)}
-            />
-          </div>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">
-              {showcase("reportSource")}
-            </legend>
-            <div className="flex flex-wrap gap-x-5 gap-y-1">
-              <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="showcase-report-origin"
-                  checked={source === "none"}
-                  onChange={() => setSource("none")}
-                  className="accent-primary"
-                />
-                {showcase("notesOnly")}
-              </label>
-              <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="showcase-report-origin"
-                  checked={source === "upload"}
-                  onChange={() => setSource("upload")}
-                  className="accent-primary"
-                />
-                {showcase("uploadProject")}
-              </label>
-              <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="showcase-report-origin"
-                  checked={source === "history"}
-                  onChange={() => setSource("history")}
-                  className="accent-primary"
-                />
-                {showcase("chooseSaved")}
-              </label>
-            </div>
-          </fieldset>
-          {source === "upload" ? (
-            <FileUploadZone
-              file={file}
-              onFileChange={setFile}
-              disabled={Boolean(busy)}
-            />
-          ) : source === "history" ? (
-            <SavedReportSelect
-              value={historyId}
-              initialId={reportId}
-              disabled={Boolean(busy)}
-              onChange={setHistoryId}
-            />
-          ) : null}
-          {error && (
-            <p role="alert" className="text-destructive text-sm">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p role="status" className="text-primary text-sm">
-              {message}
-            </p>
-          )}
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={Boolean(busy) || !canAttach}
-            className="min-h-11 shadow-none"
+      <CardHeader className="p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="showcase-version-heading"
+            className="text-lg font-semibold tracking-tight"
           >
-            <Plus aria-hidden />{" "}
-            {busy === "analyze"
-              ? t("analyzing")
-              : showcase(busy ? "saving" : "attachVersion")}
-          </Button>
-        </fieldset>
-      </form>
-    </section>
+            {showcase("versions")}
+          </h2>
+          {page.published &&
+            page.versions.some((version) => version.image_url) && (
+              <Button asChild variant="outline" size="sm" className="min-h-9">
+                <a href={showcaseLatestReportPath(page.id)}>
+                  {showcase("latestReport")}
+                  <ArrowUpRight aria-hidden />
+                </a>
+              </Button>
+            )}
+        </div>
+        <p className="text-muted-foreground text-sm">
+          {showcase("versionHint")}
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-5 px-4 pb-4 sm:px-6 sm:pb-6">
+        {page.versions.length > 0 && (
+          <ol className="divide-border divide-y rounded-lg border">
+            {page.versions.map((entry, index) => (
+              <li key={entry.id} className="grid gap-1 px-3 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="font-medium [overflow-wrap:anywhere]">
+                      {entry.version}
+                    </span>
+                    {index === 0 && (
+                      <Badge variant="secondary">{showcase("latest")}</Badge>
+                    )}
+                  </div>
+                  <time
+                    dateTime={entry.created_at}
+                    className="text-muted-foreground text-xs"
+                  >
+                    {format.dateTime(new Date(entry.created_at), {
+                      dateStyle: "medium",
+                    })}
+                  </time>
+                </div>
+                {entry.notes && (
+                  <p className="text-muted-foreground text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">
+                    {entry.notes}
+                  </p>
+                )}
+                {entry.image_url && (
+                  <Button
+                    asChild
+                    variant="link"
+                    size="sm"
+                    className="min-h-9 w-fit px-0"
+                  >
+                    <a href={entry.image_url}>{showcase("openReport")}</a>
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <form
+          onSubmit={attach}
+          className="bg-background min-w-0 rounded-lg border p-3 sm:p-4"
+        >
+          <fieldset disabled={Boolean(busy)} className="min-w-0 space-y-4">
+            <legend className="float-start mb-3 w-full text-base font-semibold">
+              {showcase("newVersion")}
+            </legend>
+            <div className="clear-both space-y-2">
+              <Label htmlFor="showcase-version-label">
+                {showcase("versionLabel")}
+              </Label>
+              <Input
+                id="showcase-version-label"
+                maxLength={40}
+                autoComplete="off"
+                required
+                placeholder="1.0"
+                value={version}
+                onChange={(event) => setVersion(event.currentTarget.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="showcase-version-notes">
+                {showcase("versionNotes")}
+              </Label>
+              <Textarea
+                id="showcase-version-notes"
+                maxLength={1000}
+                rows={3}
+                value={notes}
+                onChange={(event) => setNotes(event.currentTarget.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <p id="showcase-version-source" className="text-sm font-medium">
+                {showcase("reportSource")}
+              </p>
+              <RadioGroup
+                aria-labelledby="showcase-version-source"
+                value={source}
+                disabled={Boolean(busy)}
+                onValueChange={(value) => {
+                  const option = sourceOptions.find(
+                    (option) => option.value === value,
+                  );
+                  if (option) setSource(option.value);
+                }}
+                className="sm:grid-cols-3"
+              >
+                {sourceOptions.map(({ value, label }) => (
+                  <Label
+                    key={value}
+                    htmlFor={`showcase-source-${value}`}
+                    data-selected={source === value}
+                    className="bg-card hover:bg-accent data-[selected=true]:border-primary/60 data-[selected=true]:bg-accent flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2"
+                  >
+                    <RadioGroupItem
+                      id={`showcase-source-${value}`}
+                      value={value}
+                      className="shrink-0"
+                    />
+                    {showcase(label)}
+                  </Label>
+                ))}
+              </RadioGroup>
+            </div>
+            {source === "upload" ? (
+              <FileUploadZone
+                file={file}
+                onFileChange={setFile}
+                disabled={Boolean(busy)}
+              />
+            ) : source === "history" ? (
+              <SavedReportSelect
+                value={historyId}
+                initialId={reportId}
+                disabled={Boolean(busy)}
+                onChange={setHistoryId}
+              />
+            ) : null}
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            {message && (
+              <p role="status" className="text-primary text-sm">
+                {message}
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={Boolean(busy) || !canAttach}
+              className="min-h-11 shadow-none"
+            >
+              <Plus aria-hidden />{" "}
+              {busy === "analyze"
+                ? t("analyzing")
+                : showcase(busy ? "saving" : "attachVersion")}
+            </Button>
+          </fieldset>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

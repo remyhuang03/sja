@@ -16,6 +16,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatNames } from "@/app/analyze/report";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useRequestJSON } from "@/lib/api";
 import {
@@ -48,7 +49,7 @@ export default function HistoryWorkspace({ source }: { source: ReportScope }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-14">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-6">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl space-y-3">
           <h1 className="text-3xl tracking-tight sm:text-4xl">
             {history("title")}
@@ -271,11 +272,12 @@ function ReportList({
     : items;
 
   return (
-    <section
-      className="bg-card overflow-hidden rounded-lg border"
+    <Card
+      role="region"
+      className="overflow-hidden shadow-none"
       aria-label={history("reportList")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b p-3 sm:px-4">
+      <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 border-b p-3 sm:px-4">
         <div className="relative min-w-0 flex-1 sm:max-w-sm">
           <Search
             aria-hidden
@@ -287,7 +289,7 @@ function ReportList({
             placeholder={history("search")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-10 pl-9 shadow-none"
+            className="bg-card h-10 pl-9 shadow-none"
           />
         </div>
         <p className="text-muted-foreground text-sm tabular-nums" role="status">
@@ -349,6 +351,6 @@ function ReportList({
           })}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }
