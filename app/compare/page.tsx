@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import FileUploadZone from "@/app/components/FileUploadZone";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { useRequestJSON } from "@/lib/api";
 import { ComparisonResult, type Comparison } from "./ComparisonResult";
 
@@ -58,54 +59,61 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="site-container space-y-8 py-12 sm:py-16">
-      <header className="border-b pb-7">
-        <h1 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+    <div className="site-container space-y-8 py-9 sm:py-14">
+      <header className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t("projectSimilarity")}
         </h1>
-        <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed text-pretty">
+        <p className="text-muted-foreground max-w-2xl leading-relaxed text-pretty">
           {t("compareIntro")}
         </p>
       </header>
 
-      <form onSubmit={submit} aria-busy={busy} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FileUploadZone
-            title={t("originalProject")}
-            file={original}
-            disabled={busy}
-            onFileChange={(file) => changeFile(setOriginal, file)}
-          />
-          <FileUploadZone
-            title={t("comparisonProject")}
-            file={compared}
-            disabled={busy}
-            onFileChange={(file) => changeFile(setCompared, file)}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Button size="lg" disabled={busy || !original || !compared}>
-            {busy ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="motion-safe:animate-spin"
-              />
-            ) : (
-              <ArrowRight aria-hidden="true" />
-            )}
-            {busy ? t("comparing") : t("compareProjects")}
-          </Button>
-          <p className="text-muted-foreground text-sm">
-            {t("compareRetention")}
-          </p>
-        </div>
+      <form onSubmit={submit} aria-busy={busy}>
+        <Card className="overflow-hidden shadow-none">
+          <CardContent className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
+            <FileUploadZone
+              title={t("originalProject")}
+              file={original}
+              disabled={busy}
+              onFileChange={(file) => changeFile(setOriginal, file)}
+            />
+            <FileUploadZone
+              title={t("comparisonProject")}
+              file={compared}
+              disabled={busy}
+              onFileChange={(file) => changeFile(setCompared, file)}
+            />
+          </CardContent>
+          <CardFooter className="bg-muted/40 flex-col items-stretch gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <Button
+              size="lg"
+              className="min-h-11 shrink-0"
+              disabled={busy || !original || !compared}
+            >
+              {busy ? (
+                <LoaderCircle
+                  aria-hidden
+                  className="motion-safe:animate-spin"
+                />
+              ) : (
+                <ArrowRight aria-hidden />
+              )}
+              {busy ? t("comparing") : t("compareProjects")}
+            </Button>
+            <p className="text-muted-foreground text-sm">
+              {t("compareRetention")}
+            </p>
+          </CardFooter>
+        </Card>
       </form>
       <p className="sr-only" role="status">
         {busy ? t("comparing") : ""}
       </p>
 
       {error && (
-        <Alert variant="destructive" role="alert">
+        <Alert variant="destructive">
+          <CircleAlert aria-hidden className="size-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

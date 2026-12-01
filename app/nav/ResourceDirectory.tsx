@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRequestJSON } from "@/lib/api";
 import type { Website } from "@/lib/websites";
 import sites from "@/data/nav/sites.json";
 import categories from "@/data/nav/cates.json";
 import NavSection from "./NavSection";
-import { Search, X } from "lucide-react";
+import { CircleAlert, Search, X } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function ResourceDirectory() {
   const content = useTranslations("content");
@@ -19,6 +21,7 @@ export default function ResourceDirectory() {
   const [approved, setApproved] = useState<Website[]>([]);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const searchInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let active = true;
     request<Website[]>("/api/v2/websites")
@@ -66,44 +69,50 @@ export default function ResourceDirectory() {
     .filter((group) => group.items.length);
   return (
     <div className="space-y-5">
-      <div
-        role="search"
-        className="border-input bg-card focus-within:border-primary flex w-full max-w-md items-center gap-3 border px-3"
-      >
-        <Search className="text-muted-foreground size-4 shrink-0" aria-hidden />
-        <input
+      <div role="search" className="relative w-full max-w-md">
+        <Search
+          className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+          aria-hidden
+        />
+        <Input
+          ref={searchInput}
           type="search"
           aria-label={copy("resourceSearch")}
           placeholder={copy("resourceSearch")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent py-3 text-sm focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="bg-card h-11 ps-9 pe-12 shadow-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             aria-label={copy("clearSearch")}
-            onClick={() => setQuery("")}
-            className="grid size-8 place-items-center"
+            onClick={() => {
+              setQuery("");
+              searchInput.current?.focus();
+            }}
+            className="absolute end-1 top-1/2 -translate-y-1/2"
           >
             <X className="size-4" aria-hidden />
-          </button>
+          </Button>
         )}
       </div>
       {error && (
-        <div
-          role="status"
-          className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm"
-        >
-          {t("websiteLoadError")}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setRetry((n) => n + 1)}
-          >
-            {t("refresh")}
-          </Button>
-        </div>
+        <Alert role="status">
+          <CircleAlert aria-hidden className="size-4" />
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>{t("websiteLoadError")}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setRetry((n) => n + 1)}
+            >
+              {t("refresh")}
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       <div className="divide-border divide-y border-b">
         {groups.map(({ category, items }) => (
