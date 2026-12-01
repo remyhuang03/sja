@@ -1,4 +1,25 @@
 {
+  "sharing": {
+    "showcaseReaders": "Estimated project page readers",
+    "share": "Share report",
+    "publicReport": "Project analysis report",
+    "copyLink": "Copy report link",
+    "copiedLink": "Report link copied.",
+    "copiedMarkdown": "Markdown copied. Paste it into a project description that supports images.",
+    "manual": "Select and copy this text",
+    "fullImage": "Open the SVG directly when the embedded image is clicked",
+    "audience": "Sharing activity · last 30 days",
+    "readers": "Estimated report readers",
+    "embeds": "Embedded image loads",
+    "readersShort": "Readers",
+    "embedsShort": "Image loads",
+    "week": "Last 7 days",
+    "measurement": "Readers are estimated from network address and browser information when the shared page is visible. A shared network can merge readers, and switching networks can count someone twice. Each report uses its own digest. Analytics keep no raw addresses. Image proxies and caches affect load counts. Previews and requests with privacy opt-out signals are excluded.",
+    "missing": "This report image is unavailable. Check the link with the person who shared it.",
+    "unavailable": "Activity is unavailable. For a report saved to your account, sign in and open it from account history.",
+    "refresh": "Refresh activity",
+    "loading": "Loading…"
+  },
   "history": {
     "title": "Report history",
     "description": "Reopen recent analyses from this browser or reports you saved to your account.",
@@ -87,6 +108,14 @@
     "signedOutHint": "You signed out. Use Report history to remove entries kept in this browser on a shared device."
   },
   "help": {
+    "guides": "Project guides",
+    "introCardQ": "How do I link a community project to its SJA guide?",
+    "introCardA": "Create a draft, write the instructions and add the original community URL. Publish, then copy the introduction card Markdown into a community description that supports images. The card opens your SJA guide. The project link there takes visitors back to play.",
+    "updatesQ": "Do I need new embed code for each release?",
+    "updatesA": "The card keeps the same address when you edit the guide, add a release or attach a report. A community that caches images may show the previous version until its cache refreshes.",
+    "manageGuides": "Manage project guides",
+    "privacyGuides": "Anyone with a published guide or card link can view the guide, community link and attached releases and reports. Unpublishing removes the guide and its cards from SJA. Other platforms may retain earlier copies.",
+    "privacyUpdated": "Last updated December 1, 2026",
     "intro": "Find answers about project files, saved reports and comparisons.",
     "files": "Project files",
     "reports": "Reports and accounts",
@@ -507,6 +536,10 @@
     "publishedPreviewHelp": "This is the same card used in the showcase. Click the project or links to try the published interactions."
   },
   "content": {
+    "newsTitle_20261201": "A project guide you can link from your Scratch community",
+    "newsDescription_20261201": "Keep instructions, release notes and reports on one page. Embed the introduction in the original project description.",
+    "release_2026_12_report": "Live report previews, optional metrics and browser or account history.",
+    "release_2026_12_showcase": "Added editable project guides, releases and embeddable introduction cards.",
     "newsTitle_202502240": "SJA services are back online",
     "newsDescription_202502240": "SJA services have been restored. We apologize for the disruption.",
     "newsTitle_202502010": "SJA server migration",
@@ -587,6 +620,7 @@
     "release_3_0_0_alpha_0": "Launched the initial SJA Plus internal beta"
   },
   "articles": {
+    "20261201": "# A project guide you can link from your Scratch community\n\n1. Create a draft in [your project pages](/showcase). Write the controls, instructions or development notes and link to the original project.\n2. Preview and publish. Copy the introduction card Markdown into a community description that supports Markdown images. Clicking the card opens your guide.\n3. Edit the same page as the project changes. Attach an SJA report to a release when you want to share its statistics.",
     "202308110": "# Welcome to SJA Analyzer!\n\nWelcome to SJA Plus, a major update after the Scratch edition. SJA Plus offers faster, more detailed and more flexible analysis of Scratch projects.\n\nSJA originally stood for Scratch Json Analyzer. The name was shortened after the analyzer became widely used.\n\nThe Scratch and original Python editions revealed many issues and brought valuable feedback. I decided to rebuild the analyzer to address these issues and improve the experience. Project comparison was the original motivation, while analysis helped introduce the tool. As demand changed, the focus shifted toward project analysis.\n",
     "202502010": "# SJA server migration notice\n\n## Happy Lunar New Year\n\nThank you for using SJA. The service has been running for four years, including more than a year on the web. As a developer influenced by Scratch, I am glad to contribute to its community.\n\nMy studies have delayed features such as archived reports and project comparison. At the time of this announcement, I planned to revisit them at the end of 2025.\n\nBy January 25, 2025, SJA had generated more than 6,300 reports. Thank you for your support. Please contact me by email with questions.\n\n## Migration schedule\n\nServer backup and migration were scheduled for February 1 at 22:00 through February 2 at 02:00, Beijing time. Temporary outages were possible during this historical migration.\n",
     "202502240": "# SJA service announcement\n\nFollowing a code refactor, deployment was delayed and the service was unavailable for several days. I apologize for the disruption.\n\nSJA services have now been restored. Feedback and suggestions are welcome.\n\nFuture work will focus on reliability and preparing backup services for unexpected outages.\n",

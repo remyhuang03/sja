@@ -17,6 +17,12 @@ const topics = [
     action: "savedReports",
   },
   {
+    id: "guides",
+    questions: ["introCard", "updates"],
+    href: "/showcase",
+    action: "manageGuides",
+  },
+  {
     id: "comparison",
     questions: ["score", "difference"],
     href: "/compare",
@@ -95,7 +101,9 @@ export default async function FAQPage() {
                 className="text-primary mt-3 inline-flex items-center gap-2 py-2 text-sm font-medium hover:underline"
                 href={href}
               >
-                {action === "savedReports" ? copy(action) : ui(action)}
+                {action === "savedReports" || action === "manageGuides"
+                  ? copy(action)
+                  : ui(action)}
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
             </section>
