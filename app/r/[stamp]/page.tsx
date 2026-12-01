@@ -31,9 +31,9 @@ export default async function ReportPage({
     if (typeof query[key] === "string") options.set(key, query[key]);
   }
   return (
-    <article className="site-container max-w-4xl space-y-6 py-12 sm:py-16">
-      <header className="border-b pb-5">
-        <h1 className="font-serif text-3xl font-medium sm:text-4xl">
+    <article className="site-container max-w-4xl space-y-5 py-8 sm:py-12">
+      <header className="pb-2">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {copy("publicReport")}
         </h1>
       </header>
