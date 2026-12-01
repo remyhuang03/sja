@@ -365,19 +365,23 @@ export default function ShowcaseVersions({
                 className="sm:grid-cols-3"
               >
                 {sourceOptions.map(({ value, label }) => (
-                  <Label
+                  <div
                     key={value}
-                    htmlFor={`showcase-source-${value}`}
                     data-selected={source === value}
-                    className="bg-card hover:bg-accent data-[selected=true]:border-primary/60 data-[selected=true]:bg-accent flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2"
+                    className="bg-card hover:bg-accent data-[selected=true]:border-primary/60 data-[selected=true]:bg-accent flex items-center gap-2 rounded-md border ps-3"
                   >
                     <RadioGroupItem
                       id={`showcase-source-${value}`}
                       value={value}
                       className="shrink-0"
                     />
-                    {showcase(label)}
-                  </Label>
+                    <Label
+                      htmlFor={`showcase-source-${value}`}
+                      className="flex min-h-11 flex-1 cursor-pointer items-center py-2 pe-2"
+                    >
+                      {showcase(label)}
+                    </Label>
+                  </div>
                 ))}
               </RadioGroup>
             </div>
