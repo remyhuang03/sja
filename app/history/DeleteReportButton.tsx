@@ -57,8 +57,11 @@ export default function DeleteReportButton({
           {label}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-[calc(100%_-_2rem)] rounded-lg sm:max-w-md">
-        <DialogTitle className="pr-7">{label}</DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-[calc(100%_-_2rem)] rounded-lg sm:max-w-md"
+      >
+        <DialogTitle>{label}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         {error && (
           <p className="text-destructive text-sm" role="alert">
