@@ -5,7 +5,9 @@ import Link from "next/link";
 export default function ModernFooter() {
   const t = useTranslations("ui");
   const workbench = useTranslations("workbench");
+  const showcase = useTranslations("showcase");
   const links = [
+    ["/showcase", showcase("title")],
     ["/nav", t("resources")],
     ["/update-log", t("changelog")],
     ["/legal/privacy", t("privacyPolicy")],

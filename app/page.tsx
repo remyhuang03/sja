@@ -38,6 +38,7 @@ function SampleReport() {
             width={480}
             height={360}
             alt={workbench("sampleCoverAlt")}
+            loading="eager"
             unoptimized
           />
         </div>
