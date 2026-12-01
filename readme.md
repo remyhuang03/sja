@@ -44,7 +44,10 @@ Translations live in `messages/{zh,zh-Hant,en,ja}.json`. Keep keys stable and up
 ## Features and data handling
 
 - Analyze local Scratch, Gandi IDE, TurboWarp, PenguinMod, and Codemao Kitten exports. See the [supported formats](docs/project-formats.md) for editor versions and parsing details.
-- Customize analysis reports and share or download the resulting SVG.
+- Adjust the report layout, metrics, sorting and colors in the live preview, download SVG or JSON, or copy an embed. Try the [Window Seat sample](https://sja.remya.top/analyze?example=window-seat) to see the locally rendered Scratch stage.
+- Reopen recent analyses in this browser. Sign in by email to save selected reports and their presentation settings across devices.
+- Write a project guide at [/showcase](https://sja.remya.top/showcase), link to the original community's project, and copy the introduction card Markdown into that community's description. The card always points to the same guide. Publish version notes and optionally attach an analysis to update the latest report.
+- Read 30-day audience estimates and image loads from the report sharing controls or project guide editor. A per-report digest deduplicates visible visits. The database stores no original IP addresses or user-agent strings for analytics. Image loads measure requests reaching SJA, including image proxies.
 - Compare local block structure and types, inspect matching fragments and coverage in both directions, and review media matches separately. Treat the results as leads for reviewing the original projects.
 - Submit showcase images and links; administrators review them at `/project-display-review` using the review key.
 - Submit resource websites at `/nav/submit`; the website tab of `/project-display-review` approves or rejects them.

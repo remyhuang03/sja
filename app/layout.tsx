@@ -21,9 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: "/meta/main-logo.svg",
       shortcut: "/meta/favicon.ico",
     },
-    other: {
-      "og:image": "/meta/seo-meta.png",
-      charset: "UTF-8",
+    openGraph: {
+      siteName: "SJA",
+      images: [
+        { url: "/meta/seo-meta.png", width: 1200, height: 630, alt: "SJA" },
+      ],
     },
   };
 }
