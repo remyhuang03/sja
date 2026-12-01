@@ -1,8 +1,21 @@
 import MarkdownIt from "markdown-it";
 
-const markdown = new MarkdownIt({ html: false, linkify: false }).disable(
-  "image",
-);
+const markdown = new MarkdownIt({ html: false, linkify: false });
+
+markdown.renderer.rules.image = (
+  tokens,
+  index,
+  options,
+  environment,
+  renderer,
+) =>
+  markdown.utils.escapeHtml(
+    renderer.renderInlineAsText(
+      tokens[index].children ?? [],
+      options,
+      environment,
+    ),
+  );
 
 markdown.validateLink = (address) => {
   try {

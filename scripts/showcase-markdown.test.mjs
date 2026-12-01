@@ -20,6 +20,8 @@ test("renders a project introduction with subordinate headings and safe links", 
   assert.match(output, /<strong>train journey<\/strong>/);
   assert.match(output, /href="https:\/\/scratch\.mit\.edu\/projects\/1\/"/);
   assert.doesNotMatch(output, /<img\b|<iframe\b|href="javascript:/);
+  assert.doesNotMatch(output, /https:\/\/example\.org\/cover\.png/);
+  assert.match(output, />Remote cover</);
   assert.equal(
     showcaseExcerpt(
       "Welcome to **Window Seat**.\n\n[Play](https://example.org/)",

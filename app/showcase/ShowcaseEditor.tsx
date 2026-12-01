@@ -107,7 +107,7 @@ function Editor({
           ? { published }
           : {
               title: title.trim(),
-              description: description.trim(),
+              description,
               project_url: projectURL.trim(),
               published,
             };
@@ -306,13 +306,11 @@ function Editor({
         page={page}
         reportId={reportId}
         onVersion={(entry) =>
-          setPage((current) => ({
-            ...current,
-            versions: [
-              entry,
-              ...current.versions.filter((prior) => prior.id !== entry.id),
-            ],
-          }))
+          setPage((current) =>
+            current.versions.some((prior) => prior.id === entry.id)
+              ? current
+              : { ...current, versions: [entry, ...current.versions] },
+          )
         }
       />
       <div className="border-t pt-4 lg:col-span-2">
