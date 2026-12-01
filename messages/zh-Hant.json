@@ -199,7 +199,7 @@
     "previewEmpty": "填寫作品說明後即可預覽。",
     "markdownHint": "Markdown 支援標題、清單、程式碼和網頁連結。",
     "introCard": "作品簡介卡",
-    "introCardHint": "把 Markdown 貼到支援它的社群簡介中。點擊卡片即可開啟 SJA 作品說明頁。",
+    "introCardHint": "在支援 Markdown 圖片的社群簡介欄貼上卡片，訪客點選即可開啟說明頁。在 Scratch 官網，請複製頁面連結，讓讀者複製網址前往。",
     "liveCardPreview": "簡介卡即時預覽",
     "cardPublishHint": "公開頁面後即可使用簡介卡和固定連結。",
     "cardUnsavedHint": "儲存變更後，已公開的簡介卡也會更新。",
