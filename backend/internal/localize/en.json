@@ -1,4 +1,10 @@
 {
+  "报告详情选项无效": "Invalid report detail option.",
+  "工程详情": "Project details",
+  "有效积木率": "Active blocks",
+  "有效脚本率": "Active scripts",
+  "扩展数量": "Extensions",
+  "附加素材": "Additional assets",
   "角色": "Sprites",
   "造型与背景": "Costumes and backdrops",
   "音效": "Sounds",

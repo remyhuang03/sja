@@ -27,7 +27,7 @@ func TestSVGReportOptions(t *testing.T) {
 	}
 
 	summary := string(SVG(report, SVGOptions{Mode: "summary", Theme: "light", Locale: "en"}))
-	if !strings.Contains(summary, "#f7f4ff") || strings.Contains(summary, "Categories") || strings.Contains(summary, "Motion") {
+	if !strings.Contains(summary, "#fbf8ef") || strings.Contains(summary, "Categories") || strings.Contains(summary, "Motion") {
 		t.Fatalf("unexpected light summary: %s", summary)
 	}
 	if labels := CategoryLabels(report, "en"); len(labels) != 1 || labels["motion"] != (CategoryLabel{"Motion", "#4c97ff"}) {
@@ -46,4 +46,35 @@ func TestSVGCategoryIDsRenderAsValidXML(t *testing.T) {
 	if strings.Contains(string(data), "<script>") || !strings.Contains(string(data), "…") {
 		t.Fatalf("missing category bounds: %s", data)
 	}
+}
+
+func TestSVGStatsReproduceEveryVariant(t *testing.T) {
+	report := Report{
+		FileSize: 42, SpriteCount: 1, TotalBlockCount: 200, ValidBlockCount: 190,
+		ExtraAssetCount: 3, TotalParagraphCount: 2, ValidParagraphCount: 1,
+		CategoryCount: map[string]int{"motion": 1},
+		Extensions:    []string{"private metadata"}, Format: "private metadata",
+	}
+	for index := range 35 {
+		report.CategoryCount[fmt.Sprintf("custom-%02d", index)] = index + 1
+	}
+	stats := SVGStats(report)
+	if len(stats.CategoryCount) > 35 || len(stats.Extensions) != 0 || stats.Format != "" {
+		t.Fatalf("unbounded or unnecessary snapshot data: %+v", stats)
+	}
+	for _, mode := range []string{"top12", "top24", "classic", "summary"} {
+		for _, order := range []string{"desc", "asc", "none"} {
+			options := SVGOptions{Mode: mode, Order: order, Theme: "light", Details: "extended", Locale: "en"}
+			if string(SVG(report, options)) != string(SVG(stats, options)) {
+				t.Fatalf("compact snapshot changes %s / %s SVG", mode, order)
+			}
+		}
+	}
+	extended := string(SVG(stats, SVGOptions{Mode: "summary", Details: "extended", Locale: "en"}))
+	for _, expected := range []string{"Project details", "Active blocks 95.0%", "Active scripts 50.0%", "Extensions 1", "Additional assets 3"} {
+		if !strings.Contains(extended, expected) {
+			t.Fatalf("extended metrics missing %q: %s", expected, extended)
+		}
+	}
+
 }
