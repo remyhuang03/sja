@@ -12,7 +12,8 @@
     "icons:fetch": "node scripts/fetch-site-icons.mjs",
     "prebuild": "npm run icons:fetch",
     "predev": "npm run icons:fetch",
-    "test:icons": "node --test scripts/fetch-site-icons.test.mjs"
+    "test:icons": "node --test scripts/fetch-site-icons.test.mjs",
+    "test:project-cover": "node --test scripts/project-cover.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-aspect-ratio": "1.2.0",
@@ -26,6 +27,7 @@
     "@radix-ui/react-separator": "1.2.0",
     "@radix-ui/react-slot": "1.5.0",
     "@radix-ui/react-tabs": "1.2.1",
+    "@zip.js/zip.js": "2.25.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "framer-motion": "13.5.1",
