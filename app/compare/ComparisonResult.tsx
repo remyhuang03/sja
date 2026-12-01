@@ -66,7 +66,13 @@ function Score({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-function MatchLocations({ values }: { values: readonly [string, string] }) {
+function MatchLocations({
+  values,
+  blockIds,
+}: {
+  values: readonly [string, string];
+  blockIds?: readonly [string, string];
+}) {
   const t = useTranslations("ui");
   return (
     <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -75,6 +81,14 @@ function MatchLocations({ values }: { values: readonly [string, string] }) {
           <dt className="text-muted-foreground">{label}</dt>
           <dd className="mt-1 font-medium wrap-anywhere" dir="auto">
             {values[index] || t("compareUnnamed")}
+            {blockIds?.[index] && (
+              <code
+                dir="ltr"
+                className="text-muted-foreground mt-1 block font-mono text-xs select-all"
+              >
+                {blockIds[index]}
+              </code>
+            )}
           </dd>
         </div>
       ))}
@@ -109,6 +123,7 @@ function FragmentList({ fragments }: { fragments: Fragment[] }) {
           </p>
           <MatchLocations
             values={[fragment.left.target, fragment.right.target]}
+            blockIds={[fragment.left.block_id, fragment.right.block_id]}
           />
         </li>
       ))}
@@ -183,7 +198,7 @@ export function ComparisonResult({
 
   return (
     <section
-      className="border-border bg-card space-y-7 rounded-2xl border p-4 sm:p-7"
+      className="border-primary space-y-7 border-t-2 pt-6"
       aria-labelledby="comparison-results"
     >
       <div className="space-y-2">
@@ -200,9 +215,9 @@ export function ComparisonResult({
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(12rem,1fr)_2.5fr]">
-        <div className="bg-primary/10 rounded-xl p-5">
+        <div className="bg-primary text-primary-foreground p-5">
           <p className="text-sm font-medium">{t("compareCodeScore")}</p>
-          <p className="text-primary mt-2 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+          <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
             {hasCode
               ? format.number(data.similarity, {
                   style: "percent",
@@ -211,7 +226,7 @@ export function ComparisonResult({
               : t("compareUnavailable")}
           </p>
         </div>
-        <dl className="border-border grid gap-4 rounded-xl border p-5 sm:grid-cols-3">
+        <dl className="border-border grid gap-4 border-y px-1 py-5 sm:grid-cols-3">
           <Score
             label={t("compareStructure")}
             value={hasCode ? data.structure_similarity : null}

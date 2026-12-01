@@ -77,7 +77,7 @@ export default function FileUploadZone({
       </span>
       <div
         className={cn(
-          "bg-muted/25 relative overflow-hidden rounded-xl border border-dashed transition-colors",
+          "bg-card relative overflow-hidden border border-dashed transition-colors",
           dragging
             ? "border-primary bg-primary/10"
             : "border-input hover:border-primary/65",
@@ -122,11 +122,11 @@ export default function FileUploadZone({
           aria-describedby={
             file ? `${fileNameId} ${descriptionId}` : descriptionId
           }
-          className="focus-visible:outline-ring flex w-full flex-col items-center gap-2 px-4 py-5 text-center focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-60"
+          className="focus-visible:outline-ring flex w-full flex-col items-center gap-2 px-8 py-7 text-center focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-60"
           disabled={disabled}
           onClick={() => input.current?.click()}
         >
-          <span className="bg-primary/10 text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+          <span className="text-primary grid size-9 shrink-0 place-items-center">
             {file ? (
               <FileText aria-hidden className="size-5" />
             ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, GitCompareArrows, LoaderCircle } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import FileUploadZone from "@/app/components/FileUploadZone";
@@ -58,12 +58,9 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-8 sm:py-16">
-      <header className="max-w-3xl">
-        <div className="bg-primary/10 text-primary mb-4 inline-flex rounded-xl p-2.5">
-          <GitCompareArrows className="size-6" aria-hidden="true" />
-        </div>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+    <div className="site-container space-y-8 py-12 sm:py-16">
+      <header className="border-b pb-7">
+        <h1 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
           {t("projectSimilarity")}
         </h1>
         <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed text-pretty">

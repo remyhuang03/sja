@@ -1,146 +1,45 @@
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CalendarDays, Tag, Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-interface ModernVersionItemProps {
-  version: string;
-  date: string;
-  update: (string | [string, string])[];
-  isFirst?: boolean;
-  isLast?: boolean;
-}
-
-const tagStyles = {
-  new: "bg-yellow-500 text-yellow-50 hover:bg-yellow-600",
-  added: "bg-green-500 text-green-50 hover:bg-green-600",
-  improved: "bg-blue-500 text-blue-50 hover:bg-blue-600",
-  fixed: "bg-blue-500 text-blue-50 hover:bg-blue-600",
-  removed: "bg-red-500 text-red-50 hover:bg-red-600",
-};
-
-const tagOrder = {
-  new: 1,
-  added: 2,
-  removed: 3,
-  improved: 4,
-  fixed: 5,
-};
 
 export default function ModernVersionItem({
   version,
   date,
   update,
-  isFirst = false,
-  isLast = false,
-}: ModernVersionItemProps) {
-  const t = useTranslations("ui");
-
-  // Sort update items by tag priority
-  const sortedUpdate = [...update].sort((a, b) => {
-    const getTagOrder = (item: string | [string, string]) => {
-      if (Array.isArray(item)) {
-        return tagOrder[item[0] as keyof typeof tagOrder] || 99;
-      }
-      return 99; // String items go to the end
-    };
-
-    return getTagOrder(a) - getTagOrder(b);
-  });
-  const renderUpdateItem = (item: string | [string, string], index: number) => {
-    if (Array.isArray(item)) {
-      const [tag, description] = item;
-      const tagClass =
-        tagStyles[tag as keyof typeof tagStyles] || "bg-gray-500 text-gray-50";
-
-      return (
-        <li key={index} className="flex items-start gap-3">
-          <Badge
-            className={cn(
-              "flex-shrink-0 px-2 py-1 text-xs font-medium",
-              tagClass,
-            )}
-          >
-            {t(`change_${tag}`)}
-          </Badge>
-          <span className="text-card-foreground flex-1 text-sm leading-relaxed">
-            {description}
-          </span>
-        </li>
-      );
-    } else {
-      // Fallback for string items
-      return (
-        <li key={index} className="flex items-start gap-2">
-          <div className="bg-primary mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full" />
-          <span className="text-card-foreground text-sm leading-relaxed">
-            {item}
-          </span>
-        </li>
-      );
-    }
-  };
-
+}: {
+  version: string;
+  date: string;
+  update: (string | [string, string])[];
+}) {
+  const ui = useTranslations("ui");
   return (
-    <div className="relative">
-      {/* Timeline line */}
-      {!isLast && (
-        <div className="bg-border absolute top-16 left-6 -z-10 h-full w-0.5" />
-      )}
-
-      <div className="flex gap-6">
-        {/* Timeline dot */}
-        <div
-          className={cn(
-            "bg-background flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-4",
-            isFirst ? "border-primary bg-primary/10" : "border-border bg-muted",
-          )}
+    <article className="grid gap-4 border-t py-7 sm:grid-cols-[11rem_1fr] sm:gap-8">
+      <header>
+        <h2 className="font-mono text-lg font-semibold">{version}</h2>
+        <time
+          className="text-muted-foreground mt-1 block text-sm tabular-nums"
+          dateTime={date}
         >
-          {isFirst ? (
-            <Sparkles className="text-primary h-5 w-5" />
-          ) : (
-            <Tag className="text-muted-foreground h-4 w-4" />
-          )}
-        </div>
-
-        {/* Content */}
-        <div className="flex-1">
-          <Card
-            className={cn(
-              "transition-all duration-300 hover:shadow-md",
-              isFirst && "border-primary/20 bg-primary/5",
-            )}
+          {date}
+        </time>
+      </header>
+      <ul className="space-y-3">
+        {update.map((item, index) => (
+          <li
+            key={index}
+            className="flex items-baseline gap-3 text-sm leading-6"
           >
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <span className="text-lg font-bold">
-                    {t("version")}
-                    {version}
-                  </span>
-                  {isFirst && (
-                    <Badge className="bg-primary/20 text-primary border-primary/30">
-                      {t("latest")}
-                    </Badge>
-                  )}
-                </CardTitle>
-                <div className="text-muted-foreground flex items-center gap-1 text-sm">
-                  <CalendarDays className="h-4 w-4" />
-                  {date}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <ul className="space-y-3">
-                {sortedUpdate.map((item, index) =>
-                  renderUpdateItem(item, index),
-                )}
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+            {Array.isArray(item) ? (
+              <>
+                <span className="text-primary shrink-0 font-medium">
+                  {ui(`change_${item[0]}`)}
+                </span>
+                <span>{item[1]}</span>
+              </>
+            ) : (
+              item
+            )}
+          </li>
+        ))}
+      </ul>
+    </article>
   );
 }
