@@ -65,11 +65,19 @@ func TestShowcasePublishingAndVersionSnapshots(t *testing.T) {
 	}
 
 	draft := showcasePayload{}
-	rec := call("POST", "/api/showcases", `{"title":"演示 <script>","description":"## 説明 ✨\n**Hello** [Play](https://example.test/link)","project_url":"https://example.test/game"}`, owner)
+	const initialDescription = "    first example\n\n## 説明 ✨\n**Hello** [Play](https://example.test/link)  \n"
+	create, err := json.Marshal(map[string]string{"title": "演示 <script>", "description": initialDescription, "project_url": "https://example.test/game"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := call("POST", "/api/showcases", string(create), owner)
 	status(rec, 201)
 	decode(rec, &draft)
 	if draft.ID == "" || draft.Published || len(draft.Versions) != 0 {
 		t.Fatal("new showcase page is not a draft")
+	}
+	if draft.Description != initialDescription {
+		t.Fatalf("creation changed Markdown whitespace: %q", draft.Description)
 	}
 	private, public := "/api/showcases/"+draft.ID, "/api/showcase/"+draft.ID
 	status(call("GET", public, "", nil), 404)
@@ -77,8 +85,19 @@ func TestShowcasePublishingAndVersionSnapshots(t *testing.T) {
 	status(call("GET", private, "", other), 404)
 	status(call("PATCH", private, `{"published":true}`, other), 404)
 	status(call("PATCH", private, `{"project_url":"javascript:alert(1)"}`, owner), 400)
-	status(call("PATCH", private, `{"published":true}`, owner), 200)
-	status(call("GET", public, "", nil), 200)
+	const revisedDescription = "\tupdated example\n\n## 説明 ✨\n**Hello** [Play](https://example.test/link)  \n"
+	publish, err := json.Marshal(map[string]any{"description": revisedDescription, "published": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	status(call("PATCH", private, string(publish), owner), 200)
+	rec = call("GET", public, "", nil)
+	status(rec, 200)
+	var published showcasePayload
+	decode(rec, &published)
+	if published.Description != revisedDescription {
+		t.Fatalf("publishing changed Markdown whitespace: %q", published.Description)
+	}
 	status(call("GET", public+"/latest.svg", "", nil), 404)
 	card := call("GET", public+"/card.svg", "", nil)
 	status(card, 200)

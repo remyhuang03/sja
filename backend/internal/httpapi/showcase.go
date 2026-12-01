@@ -67,18 +67,17 @@ func presentShowcase(r *http.Request, page store.ShowcasePage, versions []store.
 	return out
 }
 
-func boundedShowcaseText(input string, minimum, maximum int, multiline bool) (string, bool) {
-	text := strings.TrimSpace(input)
+func validShowcaseText(text string, minimum, maximum int, multiline bool) bool {
 	n := utf8.RuneCountInString(text)
 	if n < minimum || n > maximum {
-		return "", false
+		return false
 	}
 	for _, r := range text {
 		if unicode.IsControl(r) && !(multiline && strings.ContainsRune("\n\r\t", r)) {
-			return "", false
+			return false
 		}
 	}
-	return text, true
+	return true
 }
 
 func validShowcaseURL(raw string) (string, bool) {
@@ -98,20 +97,16 @@ func validShowcaseURL(raw string) (string, bool) {
 
 func validateShowcasePatch(w http.ResponseWriter, input *store.ShowcasePatch) bool {
 	if input.Title != nil {
-		title, ok := boundedShowcaseText(*input.Title, 1, 120, false)
-		if !ok {
+		title := strings.TrimSpace(*input.Title)
+		if !validShowcaseText(title, 1, 120, false) {
 			fail(w, http.StatusBadRequest, "请填写 1 至 120 个字符的作品标题")
 			return false
 		}
 		input.Title = &title
 	}
-	if input.Description != nil {
-		description, ok := boundedShowcaseText(*input.Description, 0, 12000, true)
-		if !ok {
-			fail(w, http.StatusBadRequest, "作品说明不能超过 12000 个字符")
-			return false
-		}
-		input.Description = &description
+	if input.Description != nil && !validShowcaseText(*input.Description, 0, 12000, true) {
+		fail(w, http.StatusBadRequest, "作品说明不能超过 12000 个字符")
+		return false
 	}
 	if input.ProjectURL != nil {
 		projectURL, ok := validShowcaseURL(*input.ProjectURL)
@@ -256,11 +251,13 @@ func (s *Server) showcaseAddVersion(w http.ResponseWriter, r *http.Request) {
 	if !readBoundedJSON(w, r, &input, 8<<10) {
 		return
 	}
-	if input.Version, ok = boundedShowcaseText(input.Version, 1, 40, false); !ok {
+	input.Version = strings.TrimSpace(input.Version)
+	if !validShowcaseText(input.Version, 1, 40, false) {
 		fail(w, http.StatusBadRequest, "请填写 1 至 40 个字符的版本号")
 		return
 	}
-	if input.Notes, ok = boundedShowcaseText(input.Notes, 0, 1000, true); !ok {
+	input.Notes = strings.TrimSpace(input.Notes)
+	if !validShowcaseText(input.Notes, 0, 1000, true) {
 		fail(w, http.StatusBadRequest, "版本说明不能超过 1000 个字符")
 		return
 	}
