@@ -7,10 +7,10 @@ import ResourceDirectory from "./ResourceDirectory";
 export default function Page() {
   const t = useTranslations("ui");
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12 sm:px-10">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <div className="site-container py-12 sm:py-16">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
             {t("sjaResources")}
           </h1>
           <p className="text-muted-foreground mt-3">

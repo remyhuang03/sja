@@ -12,7 +12,6 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -26,16 +25,19 @@ import (
 
 type Server struct {
 	Store               *store.Store
+	Accounts            *AccountConfig
 	DataDir, AdminToken string
 	jobs                chan struct{}
+	mailSlots           chan struct{}
 	fetchIcon           func(context.Context, string) []byte
 }
 
 func New(db *store.Store, dir, token string) *Server {
-	return &Server{Store: db, DataDir: dir, AdminToken: token, jobs: make(chan struct{}, 2), fetchIcon: favicon.FetchPNG}
+	return &Server{Store: db, DataDir: dir, AdminToken: token, jobs: make(chan struct{}, 2), mailSlots: make(chan struct{}, 4), fetchIcon: favicon.FetchPNG}
 }
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	s.registerAudience(mux)
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /api/readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
@@ -59,6 +61,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v2/website-review", s.admin(s.websiteSubmissions))
 	mux.HandleFunc("POST /api/v2/website-review", s.admin(s.compute(s.websiteReview)))
 	mux.HandleFunc("POST /api/analyze", func(w http.ResponseWriter, r *http.Request) { fail(w, 410, "请使用 /api/v2/analyze") })
+	s.registerAccountRoutes(mux)
+	s.registerShowcaseRoutes(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w = &localizedWriter{ResponseWriter: w, locale: localize.Locale(r)}
 		started := time.Now()
@@ -171,19 +175,11 @@ func (s *Server) analyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer r.MultipartForm.RemoveAll()
-	order, ok := option(r.FormValue("is_sort"), map[string]string{"": "desc", "0": "none", "1": "desc", "desc": "desc", "asc": "asc", "none": "none"})
-	if !ok {
-		fail(w, 400, "排序参数无效")
-		return
-	}
-	mode, ok := option(r.FormValue("is_high_rank_cate"), map[string]string{"": "top12", "0": "classic", "1": "top12", "top12": "top12", "classic": "classic", "top24": "top24", "summary": "summary"})
-	if !ok {
-		fail(w, 400, "分类参数无效")
-		return
-	}
-	theme, ok := option(r.FormValue("report_theme"), map[string]string{"": "dark", "dark": "dark", "light": "light"})
-	if !ok {
-		fail(w, 400, "报告主题无效")
+	options, message := reportOptions(r.FormValue, analyzer.SVGOptions{
+		Order: "desc", Mode: "top12", Theme: "dark", Details: "basic", Locale: localize.Locale(r),
+	})
+	if message != "" {
+		fail(w, http.StatusBadRequest, message)
 		return
 	}
 	data, name, err := upload(r, "file")
@@ -207,17 +203,20 @@ func (s *Server) analyze(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	locale := localize.Locale(r)
-	svg := analyzer.SVG(report, analyzer.SVGOptions{Mode: mode, Order: order, Theme: theme, Locale: locale})
-	if err = os.WriteFile(filepath.Join(s.DataDir, "reports", token), svg, 0644); err != nil {
+	if err = s.saveReport(token, report, options); err != nil {
 		_ = os.Remove(source)
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{
-		"status": "ok", "token": "/api/report-img?stamp=" + token, "report": report,
-		"category_labels": analyzer.CategoryLabels(report, locale),
-	})
+	url := "/api/report-img?stamp=" + token
+	response := map[string]any{
+		"status": "ok", "token": url, "report": report,
+		"image_configurable": true, "category_labels": analyzer.CategoryLabels(report, options.Locale),
+	}
+	if saveToken := s.prepareHistorySave(w, r, token, report); saveToken != "" {
+		response["save_token"] = saveToken
+	}
+	writeJSON(w, http.StatusOK, response)
 }
 func (s *Server) compare(w http.ResponseWriter, r *http.Request) {
 	if !multipart(w, r, 97<<20) {
@@ -263,7 +262,6 @@ func (s *Server) compare(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"status": "ok", "data": result})
 }
 
-var reportName = regexp.MustCompile(`^[0-9]+_[a-f0-9-]+\.svg$`)
 var uuidName = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
 
 func randomID() string {
@@ -274,17 +272,6 @@ func randomID() string {
 	b[6] = (b[6] & 0x0f) | 0x40
 	b[8] = (b[8] & 0x3f) | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[:4], b[4:6], b[6:8], b[8:10], b[10:])
-}
-func (s *Server) report(w http.ResponseWriter, r *http.Request) {
-	name := r.URL.Query().Get("stamp")
-	if !reportName.MatchString(name) {
-		fail(w, 400, "报告标识无效")
-		return
-	}
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-	w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
-	w.Header().Set("Cache-Control", "public, max-age=86400, immutable")
-	http.ServeFile(w, r, filepath.Join(s.DataDir, "reports", name))
 }
 func integer(r *http.Request, key string, def, min, max int) (int, bool) {
 	v := r.URL.Query().Get(key)

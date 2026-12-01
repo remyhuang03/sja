@@ -1,6 +1,4 @@
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import ModernVersionItem from "./ModernVersionItem";
 import logData from "@/data/update-log/log.json";
 
@@ -14,10 +12,10 @@ export default function Page() {
     update: (string | [string, string])[];
   }[];
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="site-container py-12 sm:py-16">
       {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="text-foreground mb-2 text-3xl font-bold">
+      <div className="mb-8">
+        <h1 className="mb-3 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
           {t("changelog")}
         </h1>
         <p className="text-muted-foreground">
@@ -26,9 +24,9 @@ export default function Page() {
       </div>
 
       {/* Timeline */}
-      <div className="mx-auto max-w-4xl">
+      <div className="max-w-5xl">
         <div className="space-y-6">
-          {log.map((version, index) => (
+          {log.map((version) => (
             <ModernVersionItem
               key={version.version}
               version={version.version}
@@ -38,8 +36,6 @@ export default function Page() {
                   ? [item[0], content(item[1])]
                   : content(item),
               )}
-              isFirst={index === 0}
-              isLast={index === log.length - 1}
             />
           ))}
         </div>

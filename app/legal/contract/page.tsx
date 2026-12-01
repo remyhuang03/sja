@@ -14,9 +14,13 @@ export default function Page() {
   const t = useTranslations("ui");
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 px-4 py-10 [&_h1]:text-3xl [&_h2]:pt-4 [&_h2]:text-xl [&_h3]:pt-2 [&_p]:leading-7">
-      <p className="text-right font-bold">{t("lastUpdatedJanuary252025")}</p>
-      <p className="text-right font-bold">{t("effectiveDateJanuary252025")}</p>
+    <div className="mx-auto max-w-3xl space-y-4 px-5 py-12 sm:py-16 [&_h1]:mb-7 [&_h1]:border-b [&_h1]:pb-5 [&_h1]:font-serif [&_h1]:text-4xl [&_h1]:font-medium [&_h2]:pt-5 [&_h2]:text-xl [&_h3]:pt-2 [&_p]:leading-7">
+      <p className="text-muted-foreground text-sm">
+        {t("lastUpdatedJanuary252025")}
+      </p>
+      <p className="text-muted-foreground text-sm">
+        {t("effectiveDateJanuary252025")}
+      </p>
 
       <h1>{t("sjaTermsOfService2")}</h1>
 

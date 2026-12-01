@@ -25,7 +25,7 @@ export default function ProjectDisplay() {
         } else {
           setError(true);
         }
-      } catch (err) {
+      } catch {
         setError(true);
       } finally {
         setLoading(false);
@@ -36,11 +36,18 @@ export default function ProjectDisplay() {
   }, []);
 
   return (
-    <section className="mb-8">
+    <section
+      className="mb-8"
+      aria-labelledby="project-showcase-heading"
+      aria-busy={loading}
+    >
       <div>
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-foreground flex items-center gap-2 text-xl font-bold tracking-wide">
+          <h2
+            id="project-showcase-heading"
+            className="font-[family-name:var(--font-sja-display)] text-2xl font-bold tracking-tight"
+          >
             <span>{t("projectShowcase")}</span>
           </h2>
           <div className="flex gap-3">
@@ -57,11 +64,14 @@ export default function ProjectDisplay() {
 
         {/* Projects */}
         {loading ? (
-          <div className="custom-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto py-4">
+          <div
+            className="custom-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto py-4"
+            aria-hidden="true"
+          >
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="border-border/50 bg-card/60 w-56 flex-shrink-0 animate-pulse snap-start overflow-hidden rounded-xl border"
+                className="border-border/50 bg-card/60 w-56 flex-shrink-0 snap-start overflow-hidden rounded-md border motion-safe:animate-pulse"
               >
                 <div className="flex gap-3 p-3">
                   <div className="bg-muted-foreground/15 h-9 w-9 rounded-full" />

@@ -7,16 +7,17 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function ThemeSwitcher() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const t = useTranslations("ui");
   useEffect(() => setMounted(true), []);
-  const dark = !mounted || theme === "dark";
+  const dark = mounted && resolvedTheme === "dark";
   const label = dark ? t("switchToLightTheme") : t("switchToDarkTheme");
   return (
     <Button
       variant="ghost"
       size="icon"
+      className="hover:text-primary size-11"
       disabled={!mounted}
       aria-label={label}
       title={label}

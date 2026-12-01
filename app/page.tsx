@@ -1,167 +1,226 @@
-import { useTranslations } from "next-intl";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChartNoAxesColumn,
+  GitCompareArrows,
+  History,
+} from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import HomeIcons from "./components/HomeIcons";
 import newsList from "@/data/news/news-info.json";
+import ProjectDisplay from "./components/layout/ProjectDisplay";
+import styles from "./home.module.css";
 
-function ProjectIllustration() {
+function SampleReport() {
+  const t = useTranslations("ui");
+  const workbench = useTranslations("workbench");
+  const format = useFormatter();
+  const title = workbench("sampleTitle");
+  const categories = [
+    { label: workbench("motion"), count: 3 },
+    { label: workbench("control"), count: 3 },
+    { label: workbench("events"), count: 2 },
+    { label: workbench("looks"), count: 1 },
+  ];
+
   return (
-    <svg
-      viewBox="0 0 440 380"
-      fill="none"
-      className="w-full"
-      aria-hidden="true"
+    <Link
+      href="/analyze?example=window-seat"
+      className={styles.sample}
+      aria-label={workbench("openSample", { title })}
     >
-      <defs>
-        <pattern
-          id="project-grid"
-          width="28"
-          height="28"
-          patternUnits="userSpaceOnUse"
+      <figure>
+        <div className={styles.sampleCover}>
+          <Image
+            src="/samples/window-seat.png"
+            width={480}
+            height={360}
+            alt={workbench("sampleCoverAlt")}
+            loading="eager"
+            unoptimized
+          />
+        </div>
+        <figcaption className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+          <div>
+            <p className="text-muted-foreground text-xs">
+              {workbench("sampleReport")}
+            </p>
+            <p className="text-primary mt-0.5 font-[family-name:var(--font-sja-display)] text-xl leading-6 font-bold">
+              {title}
+            </p>
+          </div>
+          <span className="text-primary flex shrink-0 items-center gap-1.5 text-xs font-medium">
+            {workbench("sampleAction")}
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </span>
+        </figcaption>
+      </figure>
+      <div className="px-4 py-3 sm:px-5">
+        <p className="sr-only">{t("analysisBlockCategories")}</p>
+        <dl className={styles.chart}>
+          {categories.map(({ label, count }) => (
+            <div key={label} className={styles.chartRow}>
+              <dt>{label}</dt>
+              <dd className={styles.chartValue}>
+                <span className={styles.chartTrack} aria-hidden="true">
+                  <span
+                    style={{ width: (count / categories[0].count) * 100 + "%" }}
+                  />
+                </span>
+                <span>{format.number(count)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Link>
+  );
+}
+
+function ToolIndex() {
+  const t = useTranslations("ui");
+  const workbench = useTranslations("workbench");
+  const history = useTranslations("history");
+  const entries = [
+    {
+      href: "/analyze",
+      title: t("projectAnalyzer"),
+      description: workbench("analysisDescription"),
+      icon: ChartNoAxesColumn,
+    },
+    {
+      href: "/compare",
+      title: workbench("comparisonTitle"),
+      description: workbench("comparisonDescription"),
+      icon: GitCompareArrows,
+    },
+    {
+      href: "/history",
+      title: history("title"),
+      description: workbench("historyDescription"),
+      icon: History,
+    },
+  ];
+
+  return (
+    <nav aria-label={t("tools")}>
+      <ul className="divide-border grid divide-y border-y md:grid-cols-3 md:divide-x md:divide-y-0">
+        {entries.map(({ href, title, description, icon: Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group hover:bg-accent/60 flex h-full items-start gap-3.5 px-2 py-5 transition-colors focus-visible:outline-offset-[-2px] motion-reduce:transition-none md:px-5 lg:px-6"
+            >
+              <Icon
+                className="text-primary mt-0.5 size-5 shrink-0"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <h2 className="group-hover:text-primary text-base leading-6 font-semibold">
+                  {title}
+                </h2>
+                <p className="text-muted-foreground mt-1 text-sm leading-6">
+                  {description}
+                </p>
+              </div>
+              <ArrowUpRight
+                className="text-primary mt-1 size-4 shrink-0"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function LatestNews() {
+  const t = useTranslations("ui");
+  const content = useTranslations("content");
+
+  return (
+    <section
+      className="grid gap-5 border-t pt-8 md:grid-cols-[1fr_2.1fr] md:gap-10"
+      aria-labelledby="news-heading"
+    >
+      <div>
+        <h2
+          id="news-heading"
+          className="font-[family-name:var(--font-sja-display)] text-2xl font-bold tracking-tight"
         >
-          <circle cx="1" cy="1" r="1" fill="currentColor" opacity=".12" />
-        </pattern>
-      </defs>
-      <rect width="440" height="380" fill="url(#project-grid)" />
-      <path
-        d="M220 52v36M220 292v36M64 190h40M336 190h40"
-        stroke="currentColor"
-        opacity=".18"
-      />
-      <g strokeLinejoin="round" strokeWidth="1.5">
-        <path
-          d="m100 224 120-65 120 65-120 65-120-65Z"
-          className="fill-background stroke-border"
-        />
-        <path
-          d="M100 224v22l120 65 120-65v-22M220 289v22"
-          className="stroke-border"
-        />
-        <path
-          d="m100 170 120-65 120 65-120 65-120-65Z"
-          className="fill-background stroke-primary/50"
-        />
-        <path
-          d="M100 170v22l120 65 120-65v-22M220 235v22"
-          className="stroke-primary/40"
-        />
-        <path
-          d="m100 116 120-65 120 65-120 65-120-65Z"
-          className="fill-primary/10 stroke-primary"
-        />
-        <path
-          d="M100 116v22l120 65 120-65v-22M220 181v22"
-          className="stroke-primary/60"
-        />
-        <path
-          d="m163 116 57-31 57 31-57 31-57-31Z"
-          className="fill-primary/15 stroke-primary/70"
-        />
-        <path
-          d="m205 107-15 9 15 9m30-18 15 9-15 9m-10-21-10 24"
-          className="stroke-primary"
-          strokeLinecap="round"
-        />
-      </g>
-      <circle cx="64" cy="190" r="3" className="fill-primary" />
-      <circle cx="376" cy="190" r="3" className="fill-primary" />
-    </svg>
+          {t("latestNews")}
+        </h2>
+        <Link
+          href="/update-log"
+          className="text-primary mt-3 inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+        >
+          {t("changelog")}{" "}
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+      <ul className="divide-border divide-y">
+        {newsList.map((news) => (
+          <li key={news.article}>
+            <Link
+              href={"/news?a=" + news.article}
+              className="group flex items-center gap-5 py-3"
+            >
+              <div className="min-w-0 flex-1">
+                <h3 className="group-hover:text-primary text-base leading-6 font-semibold">
+                  {content(news.titleKey)}
+                </h3>
+                <p className="text-muted-foreground mt-1 text-sm leading-6">
+                  {content(news.descriptionKey)}
+                </p>
+              </div>
+              <ArrowUpRight
+                className="text-primary size-4 shrink-0"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export default function Home() {
   const t = useTranslations("ui");
-  const content = useTranslations("content");
+  const workbench = useTranslations("workbench");
+
   return (
-    <div className="mx-auto max-w-6xl px-6 sm:px-10">
-      <section className="grid items-center gap-8 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+    <div className="site-container pb-12 md:pb-16">
+      <section className={styles.hero} aria-labelledby="home-title">
         <div>
-          <h1 className="max-w-2xl text-4xl leading-[1.15] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
-            {t("homeTitle")}
-            <br />
-            <span className="text-primary">{t("homeTitleAccent")}</span>
+          <h1 id="home-title" className={styles.title}>
+            {workbench("headline")}
           </h1>
-          <p className="text-muted-foreground mt-6 max-w-lg text-base leading-8 text-pretty">
-            {t("homeDescription")}
+          <p className="text-muted-foreground mt-5 max-w-md text-base leading-8 text-pretty sm:text-lg">
+            {workbench("description")}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button
-              asChild
-              size="lg"
-              className="h-12 rounded-full px-6 shadow-none"
-            >
-              <Link href="/analyze">
-                {t("analyzeProject")}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              size="lg"
-              className="h-12 rounded-full px-5"
-            >
-              <Link href="/compare">
-                {t("projectSimilarity")}
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          <p className="text-muted-foreground mt-6 max-w-md text-sm leading-relaxed">
+          <Button asChild className="mt-7 h-11 gap-2 px-5 shadow-none">
+            <Link href="/analyze">
+              {t("analyzeProject")} <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+          <p className="text-muted-foreground mt-5 max-w-md text-sm leading-6 text-pretty">
             {t("homeSupportedEditors")}
           </p>
         </div>
-        <div className="text-foreground mx-auto hidden w-full max-w-sm sm:block lg:max-w-none">
-          <ProjectIllustration />
-        </div>
+        <SampleReport />
       </section>
-      <HomeIcons />
-      <section
-        className="grid gap-8 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16"
-        aria-labelledby="news-heading"
-      >
-        <div>
-          <h2
-            id="news-heading"
-            className="text-2xl font-semibold tracking-tight"
-          >
-            {t("latestNews")}
-          </h2>
-          <p className="text-muted-foreground mt-3 text-sm leading-7">
-            {t("homeNewsDescription")}
-          </p>
-          <Link
-            href="/update-log"
-            className="hover:text-primary focus-visible:outline-ring mt-6 inline-flex items-center gap-2 text-sm focus-visible:rounded focus-visible:outline-2"
-          >
-            {t("changelog")}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="divide-border border-border divide-y border-y">
-          {newsList.map((news) => (
-            <Link
-              key={news.article}
-              href={`/news?a=${news.article}`}
-              className="group focus-visible:outline-ring flex items-center gap-6 py-6 focus-visible:outline-2"
-            >
-              <div className="min-w-0 flex-1">
-                <h3 className="group-hover:text-primary text-base leading-7 font-medium transition-colors">
-                  {content(news.titleKey)}
-                </h3>
-                <p className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-6">
-                  {content(news.descriptionKey)}
-                </p>
-              </div>
-              <ArrowUpRight
-                className="text-muted-foreground group-hover:text-primary h-4 w-4 shrink-0 transition-colors"
-                aria-hidden="true"
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
+
+      <ToolIndex />
+
+      <div className="mt-10 md:mt-14">
+        <ProjectDisplay />
+        <LatestNews />
+      </div>
     </div>
   );
 }

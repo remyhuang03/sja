@@ -22,6 +22,13 @@ services:
       DATABASE_URL: postgresql://sja:${POSTGRES_PASSWORD}@db:5432/sja?sslmode=disable
       ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in .env}
       DATA_DIR: /data
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_TRUST_PROXY: ${AUTH_TRUST_PROXY:-true}
+      SMTP_ADDR: ${SMTP_ADDR:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-3031}:8080"
     volumes:

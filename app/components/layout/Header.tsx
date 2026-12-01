@@ -1,137 +1,81 @@
 "use client";
 
+import { ChartNoAxesColumn, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
-import ThemeSwitcher from "../ThemeSwitcher";
-import LanguageSwitcher from "../LanguageSwitcher";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu";
-import { logoFont } from "@/app/fonts/logoFont";
-import { cn } from "@/lib/utils";
+import LanguageSwitcher from "../LanguageSwitcher";
+import ThemeSwitcher from "../ThemeSwitcher";
 
 export default function Header() {
   const t = useTranslations("ui");
-
+  const workbench = useTranslations("workbench");
+  const history = useTranslations("history");
   const pathname = usePathname();
-
-  const navLinks = [
-    {
-      name: t("projectAnalyzer"),
-      href: "/analyze",
-    },
-    {
-      name: t("similarity"),
-      href: "/compare",
-      disabled: false,
-    },
-    {
-      name: t("resources"),
-      href: "/nav",
-    },
+  const links = [
+    ["/analyze", t("analyze")],
+    ["/compare", t("compare")],
+    ["/history", workbench("historyLink")],
+    ["/faq", t("faq")],
   ];
 
-  const isActiveRoute = (href: string) => {
-    if (href === "/") {
-      return pathname === "/";
-    }
-    return pathname.startsWith(href);
-  };
-
   return (
-    <header className="border-border/40 bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur">
-      <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center gap-y-2 px-6 py-3 sm:px-10">
-        {/* Logo */}
-        <div
-          className={cn(
-            "mr-3 flex items-center space-x-2 sm:mr-6",
-            logoFont.className,
-          )}
+    <header className="bg-background sticky top-0 z-40 border-b">
+      <div className="site-container grid min-h-16 grid-cols-[auto_1fr] items-center md:grid-cols-[1fr_auto_1fr] md:gap-6">
+        <Link
+          href="/"
+          aria-label={t("sjaAnalyzer")}
+          aria-current={pathname === "/" ? "page" : undefined}
+          className="inline-flex min-h-14 w-fit items-center gap-2"
         >
-          <Link href="/" className="flex items-center space-x-2">
-            <Image
-              width={98}
-              height={19}
-              src="/meta/white-banner-title.svg"
-              alt="SJA Plus"
-              className="h-5 w-auto invert dark:invert-0"
-            />
-          </Link>
-        </div>
-
-        {/* Navigation */}
-        <NavigationMenu className="hidden md:flex">
-          <NavigationMenuList>
-            {navLinks.map((navLink) => {
-              const isActive = !navLink.disabled && isActiveRoute(navLink.href);
-
-              return (
-                <NavigationMenuItem key={navLink.name}>
-                  <NavigationMenuLink asChild>
-                    {navLink.disabled ? (
-                      <span
-                        className={cn(
-                          "group inline-flex h-10 w-max cursor-not-allowed items-center justify-center rounded-md px-4 py-2 text-sm font-medium opacity-50 transition-colors",
-                        )}
-                      >
-                        {navLink.name}
-                        <span className="text-muted-foreground ml-1 text-xs">
-                          {t("comingSoon2")}
-                        </span>
-                      </span>
-                    ) : (
-                      <Link
-                        href={navLink.href}
-                        className={cn(
-                          "group hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground relative inline-flex h-10 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none disabled:pointer-events-none disabled:opacity-50",
-                          isActive && "text-primary bg-accent/50",
-                        )}
-                      >
-                        {navLink.name}
-                        {isActive && (
-                          <div className="bg-primary absolute -bottom-1 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full transition-all duration-200" />
-                        )}
-                      </Link>
-                    )}
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              );
-            })}
-          </NavigationMenuList>
-        </NavigationMenu>
-
-        <div className="ml-auto flex items-center gap-2">
+          <span
+            className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-sm"
+            aria-hidden="true"
+          >
+            <ChartNoAxesColumn className="size-4" strokeWidth={2} />
+          </span>
+          <span className="font-[family-name:var(--font-sja-display)] text-[1.65rem] leading-none font-bold tracking-tight">
+            SJA
+          </span>
+        </Link>
+        <nav
+          aria-label={workbench("primaryNavigation")}
+          className="col-span-2 row-start-2 flex justify-between gap-1 border-t md:col-span-1 md:col-start-2 md:row-start-1 md:h-full md:justify-center md:gap-6 md:border-t-0"
+        >
+          {links.map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={
+                pathname === href || pathname.startsWith(href + "/")
+                  ? "page"
+                  : undefined
+              }
+              className="text-muted-foreground hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 border-transparent px-1.5 text-sm font-medium whitespace-nowrap md:px-0"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="col-start-2 row-start-1 flex items-center justify-end gap-0.5 md:col-start-3 md:gap-1">
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className="hover:text-primary size-11"
+          >
+            <Link
+              href="/account"
+              aria-label={history("accountTitle")}
+              title={history("accountTitle")}
+              aria-current={pathname === "/account" ? "page" : undefined}
+            >
+              <UserRound aria-hidden="true" />
+            </Link>
+          </Button>
           <ThemeSwitcher />
           <LanguageSwitcher />
-        </div>
-
-        {/* Mobile Navigation Button */}
-        <div className="border-border/50 flex w-full items-center justify-center border-t pt-1 md:hidden">
-          <nav
-            aria-label={t("mobileNavigation")}
-            className="flex gap-3 text-xs"
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "py-2",
-                  isActiveRoute(link.href) && "text-primary",
-                )}
-              >
-                {link.name
-                  .replace(t("projectAnalyzer"), t("analyze"))
-                  .replace(t("similarity"), t("compare"))}
-              </Link>
-            ))}
-          </nav>
         </div>
       </div>
     </header>

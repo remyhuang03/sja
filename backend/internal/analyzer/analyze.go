@@ -47,6 +47,7 @@ type Report struct {
 	CategoryCount       map[string]int `json:"category_count"`
 	Format              string         `json:"format,omitempty"`
 	Extensions          []string       `json:"extensions,omitempty"`
+	ExtensionCount      int            `json:"extension_count,omitempty"`
 	ExtraAssetCount     int            `json:"extra_asset_count,omitempty"`
 }
 
@@ -140,5 +141,6 @@ func analyze(p *Project, size int, visitTarget func(Target, map[string]Block)) (
 		r.Extensions = append(r.Extensions, id)
 	}
 	slices.Sort(r.Extensions)
+	r.ExtensionCount = len(r.Extensions)
 	return r, nil
 }

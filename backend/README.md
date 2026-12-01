@@ -7,8 +7,9 @@ The backend uses Go's `net/http` package and the pgx PostgreSQL connection pool.
 | Package | Responsibility |
 | --- | --- |
 | `internal/analyzer` | Bounded project parsing, block statistics, SVG reports, structural comparison |
-| `internal/httpapi` | HTTP routing, upload limits, validation, administrator authentication |
-| `internal/store` | PostgreSQL queries, review transactions, embedded versioned migrations |
+| `internal/httpapi` | HTTP routing, upload validation, authentication, private history, and published project pages |
+| `internal/store` | PostgreSQL queries, review and session transactions, embedded versioned migrations |
+| `internal/mailer` | Local SMTP relay and TLS SMTP delivery |
 | `internal/localize` | Simplified Chinese, Traditional Chinese, English, and Japanese API/report messages |
 
 Analysis has no mutable request state shared across requests. Iterative traversal handles cycles and shared inputs. ZIP parsing reads only the root `project.json`, without extracting assets. Limits are 48 MiB per source file, 64 MiB for expanded JSON, and 200,000 blocks. Analysis, comparison, and image decoding share two processing slots; excess requests receive HTTP 429. Images are decoded, checked for dimensions, and re-encoded as PNG.
@@ -79,6 +80,42 @@ TEST_DATABASE_URL='postgresql://sja:password@localhost:5432/sja_test?sslmode=dis
 Database integration tests skip when `TEST_DATABASE_URL` is unset. They create and clean isolated schemas and verify repeatable migrations, concurrent review, and consistent publication. Use a dedicated test database. GitHub Actions provides PostgreSQL, runs all checks, and deploys verified `main` commits.
 
 Frontend and backend communicate through same-origin `/api`. See the [deployment guide](../deploy/README.md) and [project format reference](../docs/project-formats.md).
+
+## Email accounts and private history
+
+Accounts are optional. Anonymous analysis preserves the existing response and adds a `save_token` when account services are configured. The token and an HttpOnly browser cookie authorize explicitly saving that analysis for 30 days. A signed-in upload binds its token to that account. Otherwise the first successful save or version attachment binds the token. The browser can save two concurrent initial analyses independently. Public report links do not grant permission to save a copy to an account.
+
+| Method | Path | Request and response |
+| --- | --- | --- |
+| GET | `/api/account` | `{email, available}`. The email is null before sign-in. |
+| POST | `/api/auth/code` | JSON `{email}`. Valid addresses get the same HTTP 202 response across cooldown and rate-limit outcomes. |
+| POST | `/api/auth/session` | JSON `{email, code}`. Success returns the email and sets a session cookie. |
+| DELETE | `/api/auth/session` | Revokes the current session and clears its cookie. |
+| GET | `/api/history?before=...` | The next page of up to 50 private reports. Use the returned `next_cursor` as `before`. |
+| POST | `/api/history` | JSON `{save_token, title, settings?}`. Repeated saves keep the original item and title. Supplied settings update the image style. |
+| GET | `/api/history/{id}` | A saved item with the report, category labels, URL, and optional settings. |
+| PATCH | `/api/history/{id}` | JSON `{settings}`. Updates the saved image settings. |
+| DELETE | `/api/history/{id}` | Removes the private history item with HTTP 204. |
+
+Verification codes contain six digits, expire after 10 minutes, and can succeed once. Resend cooldown is one minute. PostgreSQL limits each verification code to five guesses and applies email, client network, and global delivery quotas. Tokens are stored as digests. Sessions expire after 30 days. Production cookies use HTTPS, HttpOnly, and SameSite Lax. Mutating browser requests must be same-origin. The hourly cleanup removes expired challenges, rate limits, sessions, and save tokens. Private account endpoints prevent shared caching.
+
+Image settings use `mode`, `order`, `theme`, and optional `details` (`basic` or `extended`). Private history stores report statistics and display preferences. Existing public SVG links and original-source retention follow the analysis API's usual behavior when a private item is deleted.
+
+## Published project pages
+
+Account holders can create multiple Markdown project descriptions and optionally link to an external project. A description can be published before any version or report is added. The stable project path is `/showcase/p/{id}`. Owner endpoints use the account cookie. The public API exposes the author's chosen page text, version notes, and bounded report snapshots.
+
+| Method | Path | Request and response |
+| --- | --- | --- |
+| GET, POST | `/api/showcases` | List owned pages or create a draft from JSON `{title, description, project_url}`. |
+| GET, PATCH | `/api/showcases/{id}` | Read the page and versions or update selected fields, including the `published` boolean. |
+| DELETE | `/api/showcases/{id}` | Delete an owned page and its version snapshots. |
+| POST | `/api/showcases/{id}/versions` | JSON `{version, notes, history_id?, save_token?, settings?}`. Supply one source for a report version or omit both for release notes only. A repeated identical request returns the existing version. |
+| GET | `/api/showcase/{id}` | A published page and its versions, newest first. |
+| GET | `/api/showcase/{id}/card.svg` | A project summary card with revalidation. |
+| GET | `/api/showcase/{id}/latest.svg` | Redirects to the newest attached report SVG. Returns HTTP 404 when no report is attached. |
+
+Versions copy trusted, bounded report summaries and image settings. Reports attached to a version survive removal of the source history entry. The card, version images, and public page stop resolving after unpublishing or deletion. Deleting a page preserves independent private history items.
 
 ## Resource submissions and image normalization
 

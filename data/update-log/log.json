@@ -1,5 +1,10 @@
 [
   {
+    "version": "2026.12",
+    "date": "2026-12-01",
+    "update": [["added", "release_2026_12_showcase"], ["improved", "release_2026_12_report"]]
+  },
+  {
     "version": "3.6.0-beta",
     "date": "2025-07-26",
     "update": [
