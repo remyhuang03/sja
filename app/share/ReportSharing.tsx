@@ -2,8 +2,12 @@
 
 import { Check, ChevronDown, Copy, Link2, RefreshCw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useRequestJSON } from "@/lib/api";
 
 type Audience = {
@@ -48,17 +52,17 @@ export function AudiencePanel({ saveToken, cloudID, showcaseID }: Access) {
 
   return (
     <details
-      className="group border-y"
+      className="group bg-muted/35 rounded-lg border"
       onToggle={(event) => {
         if (event.currentTarget.open && !stats && status === "idle")
           void load();
       }}
     >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {copy("audience")}
         <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
       </summary>
-      <div className="space-y-4 pb-4">
+      <div className="space-y-4 px-3 pb-3">
         {stats && (
           <>
             <dl className="flex flex-wrap gap-x-10 gap-y-4">
@@ -109,9 +113,9 @@ export function AudiencePanel({ saveToken, cloudID, showcaseID }: Access) {
           {copy("measurement")}
         </p>
         {status === "error" && (
-          <p role="status" className="text-sm">
-            {copy("unavailable")}
-          </p>
+          <Alert variant="destructive" role="status">
+            <AlertDescription>{copy("unavailable")}</AlertDescription>
+          </Alert>
         )}
         <Button
           size="sm"
@@ -143,6 +147,8 @@ export default function ReportSharing({
     url: string;
   }>();
   const input = useRef<HTMLTextAreaElement>(null);
+  const directImageID = useId();
+  const fallbackID = useId();
 
   async function share(asMarkdown: boolean) {
     const image = new URL(previewURL, location.origin);
@@ -178,6 +184,7 @@ export default function ReportSharing({
         <Button
           type="button"
           variant="outline"
+          className="min-h-10 max-w-full whitespace-normal"
           disabled={!ready}
           onClick={() => void share(false)}
         >
@@ -187,6 +194,7 @@ export default function ReportSharing({
         <Button
           type="button"
           variant="outline"
+          className="min-h-10 max-w-full whitespace-normal"
           disabled={!ready}
           onClick={() => void share(true)}
         >
@@ -194,26 +202,31 @@ export default function ReportSharing({
           {ui("copyMarkdown")}
         </Button>
       </div>
-      <label className="text-muted-foreground flex w-fit items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="accent-primary size-4"
+      <div className="flex min-h-8 items-center gap-2">
+        <Checkbox
+          id={directImageID}
           checked={fullImage}
-          onChange={(e) => setFullImage(e.target.checked)}
+          onCheckedChange={(checked) => setFullImage(checked === true)}
         />
-        {copy("fullImage")}
-      </label>
+        <Label
+          htmlFor={directImageID}
+          className="text-muted-foreground cursor-pointer leading-5"
+        >
+          {copy("fullImage")}
+        </Label>
+      </div>
       {notice?.url === previewURL &&
         (notice.manual ? (
-          <label className="block text-sm">
-            {copy("manual")}
-            <textarea
+          <div className="space-y-1.5">
+            <Label htmlFor={fallbackID}>{copy("manual")}</Label>
+            <Textarea
+              id={fallbackID}
               ref={input}
               readOnly
               value={notice.value}
-              className="bg-card mt-1 w-full border p-2 font-mono text-xs"
+              className="bg-background font-mono text-xs"
             />
-          </label>
+          </div>
         ) : (
           <p
             role="status"

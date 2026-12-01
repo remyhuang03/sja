@@ -4,6 +4,7 @@ import { FileText, Upload, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 export const projectExtensions = [
@@ -72,14 +73,14 @@ export default function FileUploadZone({
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
-      <span id={titleId} className="text-sm font-semibold">
+      <Label id={titleId} className="block leading-5 font-semibold">
         {label}
-      </span>
+      </Label>
       <div
         className={cn(
-          "bg-card relative overflow-hidden border border-dashed transition-colors",
+          "bg-muted/35 relative rounded-lg border border-dashed transition-colors",
           dragging
-            ? "border-primary bg-primary/10"
+            ? "border-primary bg-accent"
             : "border-input hover:border-primary/65",
         )}
         onDragOver={(event) => {
@@ -115,18 +116,19 @@ export default function FileUploadZone({
             event.currentTarget.value = "";
           }}
         />
-        <button
+        <Button
           ref={choose}
           type="button"
+          variant="ghost"
           aria-label={t("fileUploadChooseFor", { title: label })}
           aria-describedby={
             file ? `${fileNameId} ${descriptionId}` : descriptionId
           }
-          className="focus-visible:outline-ring flex w-full flex-col items-center gap-2 px-8 py-7 text-center focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:opacity-60"
+          className="hover:bg-accent/65 h-auto min-h-36 w-full flex-col gap-2 px-7 py-5 text-center whitespace-normal focus-visible:ring-2 disabled:opacity-60"
           disabled={disabled}
           onClick={() => input.current?.click()}
         >
-          <span className="text-primary grid size-9 shrink-0 place-items-center">
+          <span className="bg-accent text-accent-foreground grid size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5">
             {file ? (
               <FileText aria-hidden className="size-5" />
             ) : (
@@ -161,7 +163,7 @@ export default function FileUploadZone({
                 })
               : t("fileUploadFormats", { formats, limit: maxSize })}
           </span>
-        </button>
+        </Button>
         {file && (
           <Button
             type="button"

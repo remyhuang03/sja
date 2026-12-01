@@ -1,9 +1,19 @@
 import { Download, ExternalLink, FileImage, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId, useState } from "react";
+import { useId, useState } from "react";
 import ReportSharing from "@/app/share/ReportSharing";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import {
   type Analysis,
   type ImageSettings,
@@ -72,167 +82,190 @@ export default function ReportWorkshop({
     <section
       id="analysis-exports"
       tabIndex={-1}
-      className="scroll-mt-28 space-y-4 border-y py-5"
+      className="scroll-mt-5"
       aria-labelledby="image-preview-heading"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3
-          id="image-preview-heading"
-          className="flex items-center gap-2 text-lg font-semibold"
-        >
-          <FileImage aria-hidden className="text-primary size-5" />
-          {configurable ? t("analysisLivePreview") : t("analysisPreviewImage")}
-        </h3>
-        {ready && (
-          <a
-            href={previewURL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary inline-flex min-h-8 items-center gap-1.5 text-sm font-medium underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      <Card className="min-w-0 shadow-sm">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 sm:p-5">
+          <h3
+            id="image-preview-heading"
+            className="flex items-center gap-2 text-lg font-semibold"
           >
-            <ExternalLink aria-hidden className="size-3.5" />
-            {t("analysisOpenImage")}
-          </a>
-        )}
-      </div>
-      <div
-        className={
-          configurable
-            ? "grid min-w-0 gap-4 md:grid-cols-[minmax(9rem,0.37fr)_minmax(0,1fr)]"
-            : undefined
-        }
-      >
-        {configurable && (
-          <fieldset className="grid min-w-0 grid-cols-2 content-start gap-x-2 gap-y-3 border-b pb-4 md:grid-cols-1 md:border-r md:border-b-0 md:pr-4 md:pb-0">
-            <legend className="sr-only">{t("analysisImageSettings")}</legend>
-            <p className="text-muted-foreground col-span-full text-xs leading-relaxed">
-              {t("analysisImageSettingsHelp")}
-            </p>
-            <Option
-              label={t("categoriesToDisplay")}
-              value={selected.mode}
-              onChange={(mode) => changeSettings({ ...selected, mode })}
-            >
-              <option value="top12">{t("top12Categories")}</option>
-              <option value="top24">{t("analysisTop24Categories")}</option>
-              <option value="classic">{t("classicCategories")}</option>
-              <option value="summary">{t("analysisSummaryOnly")}</option>
-            </Option>
-            <Option
-              label={t("categoryOrder")}
-              value={selected.order}
-              disabled={selected.mode === "summary"}
-              onChange={(order) => changeSettings({ ...selected, order })}
-            >
-              <option value="desc">{t("descending")}</option>
-              <option value="asc">{t("analysisAscending")}</option>
-              <option value="none">
-                {selected.mode === "classic"
-                  ? t("analysisEditorOrder")
-                  : t("analysisCategoryIDOrder")}
-              </option>
-            </Option>
-            <Option
-              label={t("analysisImageTheme")}
-              value={selected.theme}
-              onChange={(theme) => changeSettings({ ...selected, theme })}
-            >
-              <option value="light">{t("analysisThemeLight")}</option>
-              <option value="dark">{t("analysisThemeDark")}</option>
-            </Option>
-            <Option
-              label={t("analysisImageDetails")}
-              value={selected.details ?? "basic"}
-              onChange={(details) => changeSettings({ ...selected, details })}
-            >
-              <option value="basic">{t("analysisImageBasicMetrics")}</option>
-              <option value="extended">
-                {t("analysisImageExtendedMetrics")}
-              </option>
-            </Option>
-          </fieldset>
-        )}
-        <div
-          className="bg-muted/45 focus-visible:outline-ring relative max-h-[28rem] min-h-32 min-w-0 overflow-auto border p-3 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-4"
-          role="region"
-          aria-label={t("analysisPreviewImage")}
-          aria-busy={status === "loading"}
-          tabIndex={0}
-        >
-          {status === "error" ? (
+            <FileImage aria-hidden className="text-primary size-5" />
+            {configurable
+              ? t("analysisLivePreview")
+              : t("analysisPreviewImage")}
+          </h3>
+          {ready && (
+            <Button asChild variant="ghost" size="sm">
+              <a href={previewURL} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden />
+                {t("analysisOpenImage")}
+              </a>
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="min-w-0 p-4 pt-0 sm:p-5 sm:pt-0">
+          <div
+            className={
+              configurable
+                ? "grid min-w-0 gap-4 xl:grid-cols-[11.5rem_minmax(0,1fr)]"
+                : undefined
+            }
+          >
+            {configurable && (
+              <fieldset className="grid min-w-0 grid-cols-2 content-start gap-x-2 gap-y-3 sm:gap-x-3 xl:grid-cols-1">
+                <legend className="sr-only">
+                  {t("analysisImageSettings")}
+                </legend>
+                <p className="text-muted-foreground col-span-full text-xs leading-relaxed">
+                  {t("analysisImageSettingsHelp")}
+                </p>
+                <Option
+                  label={t("categoriesToDisplay")}
+                  value={selected.mode}
+                  onChange={(mode) => changeSettings({ ...selected, mode })}
+                  options={[
+                    ["top12", t("top12Categories")],
+                    ["top24", t("analysisTop24Categories")],
+                    ["classic", t("classicCategories")],
+                    ["summary", t("analysisSummaryOnly")],
+                  ]}
+                />
+                <Option
+                  label={t("categoryOrder")}
+                  value={selected.order}
+                  disabled={selected.mode === "summary"}
+                  onChange={(order) => changeSettings({ ...selected, order })}
+                  options={[
+                    ["desc", t("descending")],
+                    ["asc", t("analysisAscending")],
+                    [
+                      "none",
+                      selected.mode === "classic"
+                        ? t("analysisEditorOrder")
+                        : t("analysisCategoryIDOrder"),
+                    ],
+                  ]}
+                />
+                <Option
+                  label={t("analysisImageTheme")}
+                  value={selected.theme}
+                  onChange={(theme) => changeSettings({ ...selected, theme })}
+                  options={[
+                    ["light", t("analysisThemeLight")],
+                    ["dark", t("analysisThemeDark")],
+                  ]}
+                />
+                <Option
+                  label={t("analysisImageDetails")}
+                  value={selected.details ?? "basic"}
+                  onChange={(details) =>
+                    changeSettings({ ...selected, details })
+                  }
+                  options={[
+                    ["basic", t("analysisImageBasicMetrics")],
+                    ["extended", t("analysisImageExtendedMetrics")],
+                  ]}
+                />
+              </fieldset>
+            )}
             <div
-              className="grid min-h-24 place-items-center text-center text-sm"
-              role="status"
+              className="bg-muted/45 focus-visible:outline-ring relative max-h-[28rem] min-h-32 min-w-0 overflow-auto rounded-lg border p-2 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-4"
+              role="region"
+              aria-label={t("analysisPreviewImage")}
+              aria-busy={status === "loading"}
+              tabIndex={0}
             >
-              <p>{t("analysisPreviewError")}</p>
+              {status === "error" ? (
+                <div
+                  className="grid min-h-24 place-items-center text-center text-sm"
+                  role="status"
+                >
+                  <p>{t("analysisPreviewError")}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setImage(undefined)}
+                  >
+                    {t("analysisPreviewRetry")}
+                  </Button>
+                </div>
+              ) : (
+                <Image
+                  key={previewURL}
+                  unoptimized
+                  loading="eager"
+                  src={previewURL}
+                  alt={t("analysisReport")}
+                  width={720}
+                  height={400}
+                  className={
+                    ready
+                      ? "bg-card mx-auto block h-auto w-full max-w-[720px] rounded-md border shadow-sm"
+                      : "hidden"
+                  }
+                  onLoad={() => setImage({ url: previewURL, status: "ready" })}
+                  onError={() => setImage({ url: previewURL, status: "error" })}
+                />
+              )}
+              {status === "loading" && (
+                <div
+                  className="text-muted-foreground flex min-h-24 items-center justify-center gap-2 text-sm"
+                  role="status"
+                >
+                  <LoaderCircle
+                    aria-hidden
+                    className="size-4 motion-safe:animate-spin"
+                  />
+                  {t("analysisPreviewLoading")}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="space-y-3 pt-4">
+            <div className="flex flex-wrap gap-2">
+              {ready ? (
+                <Button
+                  asChild
+                  className="min-h-10 max-w-full whitespace-normal"
+                >
+                  <a href={previewURL} download="sja-analysis.svg">
+                    <FileImage aria-hidden />
+                    {t("analysisDownloadSvg")}
+                  </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled
+                  className="min-h-10 max-w-full whitespace-normal"
+                >
+                  <FileImage aria-hidden />
+                  {t("analysisDownloadSvg")}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                onClick={() => setImage(undefined)}
+                className="min-h-10 max-w-full whitespace-normal"
+                onClick={downloadJSON}
               >
-                {t("analysisPreviewRetry")}
+                <Download aria-hidden />
+                {t("analysisDownloadJson")}
               </Button>
             </div>
-          ) : (
-            <Image
-              key={previewURL}
-              unoptimized
-              loading="eager"
-              src={previewURL}
-              alt={t("analysisReport")}
-              width={720}
-              height={400}
-              className={
-                ready
-                  ? "bg-card mx-auto block h-auto w-full max-w-[720px] border shadow-sm"
-                  : "hidden"
-              }
-              onLoad={() => setImage({ url: previewURL, status: "ready" })}
-              onError={() => setImage({ url: previewURL, status: "error" })}
+            <Separator />
+            <ReportSharing
+              previewURL={previewURL}
+              ready={ready}
+              saveToken={result.saveToken}
+              cloudID={result.cloudID}
             />
-          )}
-          {status === "loading" && (
-            <div
-              className="text-muted-foreground flex min-h-24 items-center justify-center gap-2 text-sm"
-              role="status"
-            >
-              <LoaderCircle
-                aria-hidden
-                className="size-4 motion-safe:animate-spin"
-              />
-              {t("analysisPreviewLoading")}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {ready ? (
-            <Button asChild variant="outline">
-              <a href={previewURL} download="sja-analysis.svg">
-                <FileImage aria-hidden />
-                {t("analysisDownloadSvg")}
-              </a>
-            </Button>
-          ) : (
-            <Button type="button" variant="outline" disabled>
-              <FileImage aria-hidden />
-              {t("analysisDownloadSvg")}
-            </Button>
-          )}
-          <Button type="button" variant="outline" onClick={downloadJSON}>
-            <Download aria-hidden />
-            {t("analysisDownloadJson")}
-          </Button>
-        </div>
-        <ReportSharing
-          previewURL={previewURL}
-          ready={ready}
-          saveToken={result.saveToken}
-          cloudID={result.cloudID}
-        />
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </section>
   );
 }
@@ -240,31 +273,44 @@ export default function ReportWorkshop({
 function Option<T extends string>({
   label,
   value,
-  children,
+  options,
   onChange,
   disabled,
 }: {
   label: string;
   value: T;
-  children: ReactNode;
+  options: readonly (readonly [T, string])[];
   onChange: (value: T) => void;
   disabled?: boolean;
 }) {
   const id = useId();
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-medium">
+    <div className="min-w-0 space-y-1.5">
+      <Label htmlFor={id} className="block text-xs leading-4">
         {label}
-      </label>
-      <select
-        id={id}
-        className="border-input bg-background focus-visible:outline-ring h-10 w-full rounded-md border px-2 text-sm focus-visible:outline-2 disabled:opacity-60"
+      </Label>
+      <Select
         value={value}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value as T)}
+        onValueChange={(value) => {
+          const option = options.find(([key]) => key === value);
+          if (option) onChange(option[0]);
+        }}
       >
-        {children}
-      </select>
+        <SelectTrigger
+          id={id}
+          className="bg-background h-10 gap-1 px-2 [&>svg]:shrink-0"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(([key, label]) => (
+            <SelectItem key={key} value={key}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
