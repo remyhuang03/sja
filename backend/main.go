@@ -8,10 +8,12 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"syscall"
 	"time"
 
 	"github.com/remyhuang03/sja/backend/internal/httpapi"
+	"github.com/remyhuang03/sja/backend/internal/mailer"
 	"github.com/remyhuang03/sja/backend/internal/store"
 )
 
@@ -51,6 +53,9 @@ func run() error {
 		return errors.New("ADMIN_TOKEN must contain at least 32 characters")
 	}
 	api := httpapi.New(db, dir, token)
+	if api.Accounts, err = loadAccountConfig(); err != nil {
+		return err
+	}
 	go api.RunCleanup(ctx)
 	port := os.Getenv("BACKEND_PORT")
 	if port == "" {
@@ -70,4 +75,28 @@ func run() error {
 		defer c()
 		return server.Shutdown(shutdown)
 	}
+}
+
+func loadAccountConfig() (*httpapi.AccountConfig, error) {
+	secret := os.Getenv("AUTH_SECRET")
+	address, sender := os.Getenv("SMTP_ADDR"), os.Getenv("SMTP_FROM")
+	username, password := os.Getenv("SMTP_USERNAME"), os.Getenv("SMTP_PASSWORD")
+	if secret == "" && address == "" && sender == "" && username == "" && password == "" {
+		return nil, nil
+	}
+	if len(secret) < 32 {
+		return nil, errors.New("AUTH_SECRET must contain at least 32 random characters")
+	}
+	smtp, err := mailer.NewSMTP(address, sender, os.Getenv("SMTP_SECURITY"), username, password)
+	if err != nil {
+		return nil, err
+	}
+	trustProxy := false
+	if value := os.Getenv("AUTH_TRUST_PROXY"); value != "" {
+		trustProxy, err = strconv.ParseBool(value)
+		if err != nil {
+			return nil, errors.New("AUTH_TRUST_PROXY must be true or false")
+		}
+	}
+	return &httpapi.AccountConfig{Secret: []byte(secret), Send: smtp.Send, TrustProxy: trustProxy}, nil
 }

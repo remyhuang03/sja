@@ -75,9 +75,23 @@ func (s *Server) cleanupUploads(now time.Time) {
 	}
 }
 
-// RunCleanup removes source uploads after 30 days. Reports have no automatic expiration.
+// RunCleanup removes expired source uploads and private account state.
 func (s *Server) RunCleanup(ctx context.Context) {
-	s.cleanupUploads(time.Now())
+	clean := func(now time.Time) {
+		s.cleanupUploads(now)
+		if s.Store == nil {
+			return
+		}
+		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		if err := s.Store.CleanupAudience(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("audience cleanup failed")
+		}
+		if err := s.Store.CleanupAccountData(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("account cleanup failed")
+		}
+	}
+	clean(time.Now())
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
 	for {
@@ -85,7 +99,7 @@ func (s *Server) RunCleanup(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case now := <-ticker.C:
-			s.cleanupUploads(now)
+			clean(now)
 		}
 	}
 }

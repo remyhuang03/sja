@@ -50,6 +50,22 @@ curl -fsS https://sja.remya.top/api/readyz
 
 Retrieve `ADMIN_TOKEN` from the protected server environment file for the review page. Never commit it or include it in public logs. Review endpoints are disabled when no key is configured.
 
+### Email sign-in and private history
+
+Set `AUTH_SECRET` to an independent random value from `openssl rand -hex 32`. Store it with the verified `SMTP_FROM` address and the provider settings in the protected server `.env`. Apply changes with the SJA Compose stack so the backend is recreated with the new environment. The application remains available for anonymous analysis when all mail and auth credentials are unset.
+
+| Setting | Purpose |
+| --- | --- |
+| `SMTP_ADDR` | Relay hostname or IP and port |
+| `SMTP_FROM` | Verified bare sender address |
+| `SMTP_SECURITY` | `starttls` for required STARTTLS, `tls` for implicit TLS, or `local` for a private relay |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Optional paired credentials for TLS relays |
+| `AUTH_TRUST_PROXY` | Enable forwarded headers from the trusted Caddy proxy. Keep direct backend access restricted. |
+
+For the host Postfix relay, use a private IP literal with `SMTP_SECURITY=local` and keep the relay restricted to the backend's trusted network. Use a sender domain authorized by SPF and DKIM. A configured relay exposes `available: true` on `/api/account`. Verify delivery to an inbox you control before announcing availability. Investigate delivery failures in the backend and Postfix logs without copying verification codes or recipients into shared records.
+
+Production connects the backend to the internal Docker network `sja_mail` with a fixed address. Postfix listens on that bridge, permits the backend address, and OpenDKIM signs its outbound mail. Keep this host-specific network attachment when synchronizing Compose.
+
 For a manual rollback, set the affected image in `/opt/sja/releases.env` to a retained commit SHA, then run:
 
 ```sh

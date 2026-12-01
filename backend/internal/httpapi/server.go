@@ -25,16 +25,19 @@ import (
 
 type Server struct {
 	Store               *store.Store
+	Accounts            *AccountConfig
 	DataDir, AdminToken string
 	jobs                chan struct{}
+	mailSlots           chan struct{}
 	fetchIcon           func(context.Context, string) []byte
 }
 
 func New(db *store.Store, dir, token string) *Server {
-	return &Server{Store: db, DataDir: dir, AdminToken: token, jobs: make(chan struct{}, 2), fetchIcon: favicon.FetchPNG}
+	return &Server{Store: db, DataDir: dir, AdminToken: token, jobs: make(chan struct{}, 2), mailSlots: make(chan struct{}, 4), fetchIcon: favicon.FetchPNG}
 }
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	s.registerAudience(mux)
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /api/readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
@@ -58,6 +61,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v2/website-review", s.admin(s.websiteSubmissions))
 	mux.HandleFunc("POST /api/v2/website-review", s.admin(s.compute(s.websiteReview)))
 	mux.HandleFunc("POST /api/analyze", func(w http.ResponseWriter, r *http.Request) { fail(w, 410, "请使用 /api/v2/analyze") })
+	s.registerAccountRoutes(mux)
+	s.registerShowcaseRoutes(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w = &localizedWriter{ResponseWriter: w, locale: localize.Locale(r)}
 		started := time.Now()
