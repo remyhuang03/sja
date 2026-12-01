@@ -199,7 +199,7 @@
     "previewEmpty": "紹介文を書くとプレビューできます。",
     "markdownHint": "Markdownで見出し、リスト、コード、ウェブリンクを使えます。",
     "introCard": "作品紹介カード",
-    "introCardHint": "Markdownに対応するコミュニティの紹介欄に貼り付けてください。カードをクリックするとSJAの紹介ページが開きます。",
+    "introCardHint": "Markdown 画像に対応したコミュニティでは、紹介欄にカードを貼ると、クリックで説明ページが開きます。Scratch 公式サイトでは「ページのリンクをコピー」を使い、読者に URL をコピーして開いてもらってください。",
     "liveCardPreview": "紹介カードのライブプレビュー",
     "cardPublishHint": "ページを公開すると、紹介カードと固定リンクを使えます。",
     "cardUnsavedHint": "変更を保存すると公開済みのカードも更新されます。",

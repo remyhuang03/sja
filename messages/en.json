@@ -199,7 +199,7 @@
     "previewEmpty": "Write a description to preview the page.",
     "markdownHint": "Markdown supports headings, lists, code and web links.",
     "introCard": "Project intro card",
-    "introCardHint": "Paste the Markdown into a community description that supports it. Clicking the card opens your SJA page.",
+    "introCardHint": "Paste the card into a community description that supports Markdown images. Readers can click it to open this page. On the official Scratch site, share the page URL so readers can copy it into their browser.",
     "liveCardPreview": "Live card preview",
     "cardPublishHint": "Publish the page to use its card and permanent link.",
     "cardUnsavedHint": "Save changes to update the published card.",
