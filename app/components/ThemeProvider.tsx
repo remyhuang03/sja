@@ -10,8 +10,7 @@ export default function ThemeProvider({
   return (
     <NextThemeProvider
       attribute="class"
-      defaultTheme="dark"
-      enableSystem={false}
+      defaultTheme="system"
       storageKey="sja_theme"
       disableTransitionOnChange
     >

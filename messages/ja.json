@@ -27,6 +27,27 @@
     "clearSearch": "検索をクリア",
     "privacyAccounts": "メールアドレスはワンタイムコードの送信とアカウントの識別に使用します。ログイン状態は Cookie で維持します。アカウントに保存したレポートは別の端末でも閲覧・削除できます。端末の履歴はブラウザーに保存され、個別に削除できます。"
   },
+  "workbench": {
+    "headline": "ブロック作品を読み解く",
+    "description": "作品のブロック、スクリプト、素材を確認したり、2つの作品を比較して一致する箇所を探したりできます。",
+    "analysisDescription": "作品のブロック、スクリプト、素材を調べます。",
+    "comparisonTitle": "作品比較",
+    "comparisonDescription": "2つの作品に共通するコードや素材を探します。",
+    "historyLink": "履歴",
+    "historyDescription": "以前のレポートを確認し、再び開きます。",
+    "sampleReport": "サンプル作品",
+    "sampleTitle": "車窓",
+    "sampleAction": "例を分析",
+    "openSample": "「{title}」の例を分析",
+    "sampleCoverAlt": "列車の窓から見える夕暮れのピクセルアート",
+    "motion": "動き",
+    "control": "制御",
+    "events": "イベント",
+    "looks": "見た目",
+    "primaryNavigation": "メインナビゲーション",
+    "footerNavigation": "サイトリンク",
+    "skipLink": "本文へ移動"
+  },
   "ui": {
     "compareUnnamed": "名前なし",
     "compareBlockTypes": "ブロックの種類",

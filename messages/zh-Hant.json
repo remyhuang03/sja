@@ -27,6 +27,27 @@
     "clearSearch": "清除搜尋",
     "privacyAccounts": "電子郵件用於傳送一次性驗證碼和識別帳號。瀏覽器 Cookie 用來維持登入狀態。你可以跨裝置查看或刪除主動儲存到帳號的報告。本機記錄儲存在瀏覽器中，可個別清除。"
   },
+  "workbench": {
+    "headline": "讀懂積木作品",
+    "description": "查看作品的積木、腳本和素材，或比較兩份作品，找出相符的片段。",
+    "analysisDescription": "查看單份作品的積木、腳本和素材。",
+    "comparisonTitle": "作品比較",
+    "comparisonDescription": "找出兩份作品中相同的程式片段和素材。",
+    "historyLink": "歷史",
+    "historyDescription": "查找並重新開啟先前產生的報告。",
+    "sampleReport": "範例作品",
+    "sampleTitle": "車窗",
+    "sampleAction": "試用分析",
+    "openSample": "試用分析範例《{title}》",
+    "sampleCoverAlt": "從列車車窗望見的像素風日落",
+    "motion": "動作",
+    "control": "控制",
+    "events": "事件",
+    "looks": "外觀",
+    "primaryNavigation": "主選單",
+    "footerNavigation": "網站連結",
+    "skipLink": "跳到主要內容"
+  },
   "ui": {
     "compareUnnamed": "未命名",
     "compareBlockTypes": "積木類型",

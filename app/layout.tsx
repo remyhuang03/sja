@@ -7,9 +7,6 @@ import "./globals.css";
 import ThemeProvider from "@/app/components/ThemeProvider";
 import Header from "@/app/components/layout/Header";
 import ModernFooter from "@/app/components/layout/ModernFooter";
-import RouteTransition from "@/app/components/RouteTransition";
-
-import { mainFont } from "./fonts/mainFont";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ui");
@@ -43,18 +40,25 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const workbench = await getTranslations("workbench");
   return (
     <html lang={locale === "zh" ? "zh-Hans" : locale} suppressHydrationWarning>
-      <body className={`${mainFont.className}`}>
+      <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider
           locale={locale}
           messages={messages}
           timeZone="UTC"
         >
           <ThemeProvider>
+            <a
+              href="#site-content"
+              className="bg-primary text-primary-foreground sr-only z-[70] px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+            >
+              {workbench("skipLink")}
+            </a>
             <Header />
-            <main className="relative">
-              <RouteTransition>{children}</RouteTransition>
+            <main id="site-content" className="relative flex-1" tabIndex={-1}>
+              {children}
             </main>
             <ModernFooter />
           </ThemeProvider>

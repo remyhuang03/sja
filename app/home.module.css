@@ -1,0 +1,118 @@
+.hero {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  padding-block: 2.75rem 3rem;
+}
+
+.title {
+  max-width: 13ch;
+  font-family: var(--font-sja-display);
+  font-size: clamp(2.65rem, 6vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.title:lang(zh),
+.title:lang(ja) {
+  max-width: 9em;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+
+.sample {
+  position: relative;
+  isolation: isolate;
+  width: min(100% - 0.5rem, 30rem);
+  margin-inline: auto;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.sample:hover {
+  border-color: hsl(var(--primary));
+}
+
+.sample::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.45rem -0.45rem -0.45rem 0.45rem;
+  border-right: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+  content: "";
+  pointer-events: none;
+}
+
+.sampleCover {
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  background-color: hsl(216 33% 16%);
+}
+
+.sampleCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.chart {
+  display: grid;
+  gap: 0.4rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+.chartRow {
+  display: grid;
+  grid-template-columns: minmax(4rem, 1fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.chartValue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartTrack {
+  display: block;
+  height: 0.45rem;
+  background: hsl(var(--muted));
+}
+
+.chartTrack > span {
+  display: block;
+  height: 100%;
+  background: hsl(var(--chart-1));
+}
+
+.chartRow:nth-child(2) .chartTrack > span {
+  background: hsl(var(--chart-2));
+}
+
+.chartRow:nth-child(3) .chartTrack > span {
+  background: hsl(var(--chart-3));
+}
+
+.chartRow:nth-child(4) .chartTrack > span {
+  background: hsl(var(--chart-4));
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5.25rem);
+    padding-block: clamp(4rem, 8vw, 6.75rem);
+  }
+
+  .sample {
+    margin-inline-end: 0.5rem;
+  }
+}

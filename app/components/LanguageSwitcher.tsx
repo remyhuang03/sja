@@ -25,14 +25,25 @@ export default function LanguageSwitcher() {
         startTransition(() => router.refresh());
       }}
     >
-      <SelectTrigger aria-label={t("language")} className="w-[120px] shrink-0">
+      <SelectTrigger
+        aria-label={t("language")}
+        className="hover:bg-accent h-11 w-auto shrink-0 gap-1.5 border-transparent px-2 shadow-none"
+      >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="zh">简体中文</SelectItem>
-        <SelectItem value="zh-Hant">繁體中文</SelectItem>
-        <SelectItem value="en">English</SelectItem>
-        <SelectItem value="ja">日本語</SelectItem>
+      <SelectContent align="end" className="z-[60] motion-reduce:animate-none">
+        <SelectItem value="zh" lang="zh-Hans">
+          简体中文
+        </SelectItem>
+        <SelectItem value="zh-Hant" lang="zh-Hant">
+          繁體中文
+        </SelectItem>
+        <SelectItem value="en" lang="en">
+          English
+        </SelectItem>
+        <SelectItem value="ja" lang="ja">
+          日本語
+        </SelectItem>
       </SelectContent>
     </Select>
   );

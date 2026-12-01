@@ -27,6 +27,27 @@
     "clearSearch": "Clear search",
     "privacyAccounts": "We use your email to send one-time sign-in codes and identify your account. A browser cookie maintains the session. You can open or remove reports you save to your account across devices. This browser stores its own history, which you can remove separately."
   },
+  "workbench": {
+    "headline": "Analyze block projects",
+    "description": "Inspect a project's blocks, scripts, and assets. Compare two projects to find matching fragments.",
+    "analysisDescription": "Review blocks, scripts, and assets in one project.",
+    "comparisonTitle": "Compare projects",
+    "comparisonDescription": "Find matching code and assets in two projects.",
+    "historyLink": "History",
+    "historyDescription": "Find and reopen earlier reports.",
+    "sampleReport": "Example project",
+    "sampleTitle": "Window Seat",
+    "sampleAction": "Analyze example",
+    "openSample": "Analyze example {title}",
+    "sampleCoverAlt": "A pixel-art sunset framed by a train window",
+    "motion": "Motion",
+    "control": "Control",
+    "events": "Events",
+    "looks": "Looks",
+    "primaryNavigation": "Main navigation",
+    "footerNavigation": "Site links",
+    "skipLink": "Skip to content"
+  },
   "ui": {
     "compareUnnamed": "Unnamed",
     "compareBlockTypes": "Block types",
