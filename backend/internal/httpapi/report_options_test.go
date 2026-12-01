@@ -63,7 +63,7 @@ func TestAnalysisOptionsAndCategoryLabels(t *testing.T) {
 	}
 	svg := httptest.NewRecorder()
 	handler.ServeHTTP(svg, httptest.NewRequest("GET", result.Token, nil))
-	if svg.Code != http.StatusOK || !strings.Contains(svg.Body.String(), "#fbf8ef") || strings.Contains(svg.Body.String(), "Categories") {
+	if svg.Code != http.StatusOK || !strings.Contains(svg.Body.String(), "#faf7ff") || strings.Contains(svg.Body.String(), "Categories") {
 		t.Fatalf("report returned %d %s", svg.Code, svg.Body)
 	}
 
@@ -75,7 +75,7 @@ func TestAnalysisOptionsAndCategoryLabels(t *testing.T) {
 		return response
 	}
 	themeOnly := readImage("&report_theme=dark")
-	if themeOnly.Code != http.StatusOK || !strings.Contains(themeOnly.Body.String(), "#18241e") || strings.Contains(themeOnly.Body.String(), "Categories") {
+	if themeOnly.Code != http.StatusOK || !strings.Contains(themeOnly.Body.String(), "#211933") || strings.Contains(themeOnly.Body.String(), "Categories") {
 		t.Fatalf("theme override changed default layout: %d %s", themeOnly.Code, themeOnly.Body)
 	}
 	suffix := "&is_high_rank_cate=top12&is_sort=asc&report_theme=dark&report_details=extended"

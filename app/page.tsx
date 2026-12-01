@@ -1,13 +1,16 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  ChartNoAxesColumn,
+  BookOpen,
   GitCompareArrows,
   History,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import newsList from "@/data/news/news-info.json";
 import ProjectDisplay from "./components/layout/ProjectDisplay";
@@ -28,53 +31,54 @@ function SampleReport() {
   return (
     <Link
       href="/analyze?example=window-seat"
-      className={styles.sample}
+      className="group block min-w-0 rounded-xl"
       aria-label={workbench("openSample", { title })}
     >
-      <figure>
-        <div className={styles.sampleCover}>
-          <Image
-            src="/samples/window-seat.png"
-            width={480}
-            height={360}
-            alt={workbench("sampleCoverAlt")}
-            loading="eager"
-            unoptimized
-          />
-        </div>
-        <figcaption className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
-          <div>
-            <p className="text-muted-foreground text-xs">
-              {workbench("sampleReport")}
-            </p>
-            <p className="text-primary mt-0.5 font-[family-name:var(--font-sja-display)] text-xl leading-6 font-bold">
-              {title}
-            </p>
+      <Card className="group-hover:border-primary/50 overflow-hidden shadow-sm transition-colors">
+        <figure>
+          <div className={styles.sampleCover}>
+            <Image
+              src="/samples/window-seat.png"
+              width={480}
+              height={360}
+              alt={workbench("sampleCoverAlt")}
+              loading="eager"
+              unoptimized
+            />
           </div>
-          <span className="text-primary flex shrink-0 items-center gap-1.5 text-xs font-medium">
-            {workbench("sampleAction")}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </span>
-        </figcaption>
-      </figure>
-      <div className="px-4 py-3 sm:px-5">
-        <p className="sr-only">{t("analysisBlockCategories")}</p>
-        <dl className={styles.chart}>
-          {categories.map(({ label, count }) => (
-            <div key={label} className={styles.chartRow}>
-              <dt>{label}</dt>
-              <dd className={styles.chartValue}>
-                <span className={styles.chartTrack} aria-hidden="true">
-                  <span
-                    style={{ width: (count / categories[0].count) * 100 + "%" }}
-                  />
-                </span>
-                <span>{format.number(count)}</span>
-              </dd>
+          <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+            <div>
+              <Badge variant="secondary">{workbench("sampleReport")}</Badge>
+              <p className="mt-1 text-lg leading-6 font-semibold">{title}</p>
             </div>
-          ))}
-        </dl>
-      </div>
+            <span className="text-primary flex shrink-0 items-center gap-1.5 text-xs font-medium">
+              {workbench("sampleAction")}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </span>
+          </figcaption>
+        </figure>
+        <Separator />
+        <CardContent className="px-4 py-3 sm:px-5">
+          <p className="sr-only">{t("analysisBlockCategories")}</p>
+          <dl className={styles.chart}>
+            {categories.map(({ label, count }) => (
+              <div key={label} className={styles.chartRow}>
+                <dt>{label}</dt>
+                <dd className={styles.chartValue}>
+                  <span className={styles.chartTrack} aria-hidden="true">
+                    <span
+                      style={{
+                        width: (count / categories[0].count) * 100 + "%",
+                      }}
+                    />
+                  </span>
+                  <span>{format.number(count)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
     </Link>
   );
 }
@@ -83,13 +87,8 @@ function ToolIndex() {
   const t = useTranslations("ui");
   const workbench = useTranslations("workbench");
   const history = useTranslations("history");
+  const showcase = useTranslations("showcase");
   const entries = [
-    {
-      href: "/analyze",
-      title: t("projectAnalyzer"),
-      description: workbench("analysisDescription"),
-      icon: ChartNoAxesColumn,
-    },
     {
       href: "/compare",
       title: workbench("comparisonTitle"),
@@ -102,34 +101,37 @@ function ToolIndex() {
       description: workbench("historyDescription"),
       icon: History,
     },
+    {
+      href: "/showcase",
+      title: showcase("title"),
+      description: showcase("description"),
+      icon: BookOpen,
+    },
   ];
 
   return (
     <nav aria-label={t("tools")}>
-      <ul className="divide-border grid divide-y border-y md:grid-cols-3 md:divide-x md:divide-y-0">
+      <ul className="grid gap-3 md:grid-cols-3">
         {entries.map(({ href, title, description, icon: Icon }) => (
           <li key={href}>
-            <Link
-              href={href}
-              className="group hover:bg-accent/60 flex h-full items-start gap-3.5 px-2 py-5 transition-colors focus-visible:outline-offset-[-2px] motion-reduce:transition-none md:px-5 lg:px-6"
-            >
-              <Icon
-                className="text-primary mt-0.5 size-5 shrink-0"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <h2 className="group-hover:text-primary text-base leading-6 font-semibold">
-                  {title}
-                </h2>
-                <p className="text-muted-foreground mt-1 text-sm leading-6">
-                  {description}
-                </p>
-              </div>
-              <ArrowUpRight
-                className="text-primary mt-1 size-4 shrink-0"
-                aria-hidden="true"
-              />
+            <Link href={href} className="group block h-full rounded-xl">
+              <Card className="group-hover:border-primary/50 flex h-full items-start gap-3 p-4 shadow-none transition-colors lg:p-5">
+                <span className="bg-secondary text-primary grid size-9 shrink-0 place-items-center rounded-lg">
+                  <Icon aria-hidden="true" className="size-[1.125rem]" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="group-hover:text-primary text-sm leading-6 font-semibold">
+                    {title}
+                  </h2>
+                  <CardDescription className="mt-1 leading-relaxed">
+                    {description}
+                  </CardDescription>
+                </div>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="text-primary mt-1 size-4 shrink-0"
+                />
+              </Card>
             </Link>
           </li>
         ))}
@@ -203,7 +205,7 @@ export default function Home() {
           <p className="text-muted-foreground mt-5 max-w-md text-base leading-8 text-pretty sm:text-lg">
             {workbench("description")}
           </p>
-          <Button asChild className="mt-7 h-11 gap-2 px-5 shadow-none">
+          <Button asChild size="lg" className="mt-6 h-11 px-5">
             <Link href="/analyze">
               {t("analyzeProject")} <ArrowRight aria-hidden="true" />
             </Link>

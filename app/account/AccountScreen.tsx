@@ -11,7 +11,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRequestJSON } from "@/lib/api";
@@ -56,7 +58,7 @@ export default function AccountScreen({ returnTo }: { returnTo: string }) {
         <ArrowLeft aria-hidden className="size-4" />
         {history("title")}
       </Link>
-      <header className="mb-6 space-y-3 border-b pb-6">
+      <header className="mb-6 space-y-3">
         <span className="bg-primary/10 text-primary grid size-11 place-items-center rounded-md">
           <Mail aria-hidden className="size-5" />
         </span>
@@ -81,7 +83,7 @@ export default function AccountScreen({ returnTo }: { returnTo: string }) {
           }
         />
       ) : result.data.email ? (
-        <section className="bg-card space-y-4 rounded-lg border p-5 sm:p-6">
+        <Card className="space-y-4 p-5 shadow-none sm:p-6">
           <div>
             <h2 className="text-muted-foreground text-sm font-medium">
               {history("signedInAs")}
@@ -94,9 +96,9 @@ export default function AccountScreen({ returnTo }: { returnTo: string }) {
             </p>
           </div>
           {error && (
-            <p className="text-destructive text-sm" role="alert">
-              {error}
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
           <div className="flex flex-wrap gap-2">
             <Button asChild className="shadow-none">
@@ -124,7 +126,7 @@ export default function AccountScreen({ returnTo }: { returnTo: string }) {
               {history(busy ? "signingOut" : "signOut")}
             </Button>
           </div>
-        </section>
+        </Card>
       ) : result.data.available === false ? (
         <HistoryMessage
           title={history("emailUnavailable")}
@@ -226,111 +228,113 @@ function EmailSignIn({ returnTo }: { returnTo: string }) {
   }
 
   return (
-    <form
-      className="bg-card space-y-4 rounded-lg border p-5 sm:p-6"
-      onSubmit={(event) => void submit(event)}
-      aria-busy={busy !== null}
-    >
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <KeyRound aria-hidden className="text-primary size-4" />
-        {history(challenge ? "enterCode" : "emailSignIn")}
-      </h2>
-      {!challenge ? (
-        <div className="space-y-2">
-          <Label htmlFor="account-email">{history("emailAddress")}</Label>
-          <Input
-            id="account-email"
-            ref={emailField}
-            type="email"
-            name="email"
-            autoComplete="email"
-            dir="ltr"
-            spellCheck={false}
-            placeholder="name@example.com"
-            required
-            maxLength={254}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="h-11 shadow-none"
-          />
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p
-            id="account-code-hint"
-            className="text-muted-foreground text-sm leading-6 [overflow-wrap:anywhere]"
-          >
-            {history("codeHint", { email: challenge.email })}
-          </p>
+    <Card className="p-5 shadow-none sm:p-6">
+      <form
+        className="space-y-4"
+        onSubmit={(event) => void submit(event)}
+        aria-busy={busy !== null}
+      >
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <KeyRound aria-hidden className="text-primary size-4" />
+          {history(challenge ? "enterCode" : "emailSignIn")}
+        </h2>
+        {!challenge ? (
           <div className="space-y-2">
-            <Label htmlFor="account-code">{history("codeLabel")}</Label>
+            <Label htmlFor="account-email">{history("emailAddress")}</Label>
             <Input
-              id="account-code"
-              ref={codeField}
-              type="text"
-              name="code"
+              id="account-email"
+              ref={emailField}
+              type="email"
+              name="email"
+              autoComplete="email"
               dir="ltr"
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              pattern="[0-9]{6}"
+              spellCheck={false}
+              placeholder="name@example.com"
               required
-              value={code}
-              onChange={(event) =>
-                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
-              }
-              aria-describedby="account-code-hint"
-              className="h-11 font-mono text-xl tracking-[0.34em] shadow-none md:text-lg"
+              maxLength={254}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="h-11 shadow-none"
             />
           </div>
-        </div>
-      )}
-      {error && (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      )}
-      {resent && !error && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {history("codeResent")}
-        </p>
-      )}
-      <Button
-        type="submit"
-        disabled={busy !== null || (!!challenge && code.length !== 6)}
-        className="h-11 w-full shadow-none"
-      >
-        {history(
-          challenge
-            ? busy === "verify"
-              ? "verifying"
-              : "signIn"
-            : busy === "send"
-              ? "sendingCode"
-              : "sendCode",
+        ) : (
+          <div className="space-y-3">
+            <p
+              id="account-code-hint"
+              className="text-muted-foreground text-sm leading-6 [overflow-wrap:anywhere]"
+            >
+              {history("codeHint", { email: challenge.email })}
+            </p>
+            <div className="space-y-2">
+              <Label htmlFor="account-code">{history("codeLabel")}</Label>
+              <Input
+                id="account-code"
+                ref={codeField}
+                type="text"
+                name="code"
+                dir="ltr"
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                required
+                value={code}
+                onChange={(event) =>
+                  setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                aria-describedby="account-code-hint"
+                className="h-11 font-mono text-xl tracking-[0.34em] shadow-none md:text-lg"
+              />
+            </div>
+          </div>
         )}
-      </Button>
-      {challenge && (
-        <div className="flex flex-wrap items-center justify-between gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy !== null}
-            onClick={editEmail}
-          >
-            {history("editEmail")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={!!wait || busy !== null}
-            onClick={() => void requestCode(challenge.email)}
-          >
-            {wait
-              ? history("resendWait", { seconds: wait })
-              : history("resend")}
-          </Button>
-        </div>
-      )}
-    </form>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {resent && !error && (
+          <p className="text-muted-foreground text-sm" role="status">
+            {history("codeResent")}
+          </p>
+        )}
+        <Button
+          type="submit"
+          disabled={busy !== null || (!!challenge && code.length !== 6)}
+          className="h-11 w-full shadow-none"
+        >
+          {history(
+            challenge
+              ? busy === "verify"
+                ? "verifying"
+                : "signIn"
+              : busy === "send"
+                ? "sendingCode"
+                : "sendCode",
+          )}
+        </Button>
+        {challenge && (
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy !== null}
+              onClick={editEmail}
+            >
+              {history("editEmail")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={!!wait || busy !== null}
+              onClick={() => void requestCode(challenge.email)}
+            >
+              {wait
+                ? history("resendWait", { seconds: wait })
+                : history("resend")}
+            </Button>
+          </div>
+        )}
+      </form>
+    </Card>
   );
 }

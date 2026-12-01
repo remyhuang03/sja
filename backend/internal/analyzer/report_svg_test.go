@@ -27,7 +27,7 @@ func TestSVGReportOptions(t *testing.T) {
 	}
 
 	summary := string(SVG(report, SVGOptions{Mode: "summary", Theme: "light", Locale: "en"}))
-	if !strings.Contains(summary, "#fbf8ef") || strings.Contains(summary, "Categories") || strings.Contains(summary, "Motion") {
+	if !strings.Contains(summary, "#faf7ff") || strings.Contains(summary, "Categories") || strings.Contains(summary, "Motion") {
 		t.Fatalf("unexpected light summary: %s", summary)
 	}
 	if labels := CategoryLabels(report, "en"); len(labels) != 1 || labels["motion"] != (CategoryLabel{"Motion", "#4c97ff"}) {

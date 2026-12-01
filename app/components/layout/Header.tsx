@@ -5,6 +5,13 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
+import { cn } from "@/lib/utils";
 import LanguageSwitcher from "../LanguageSwitcher";
 import ThemeSwitcher from "../ThemeSwitcher";
 
@@ -17,12 +24,13 @@ export default function Header() {
     ["/analyze", t("analyze")],
     ["/compare", t("compare")],
     ["/history", workbench("historyLink")],
+    ["/showcase", workbench("showcaseLink")],
     ["/faq", t("faq")],
   ];
 
   return (
     <header className="bg-background sticky top-0 z-40 border-b">
-      <div className="site-container grid min-h-16 grid-cols-[auto_1fr] items-center md:grid-cols-[1fr_auto_1fr] md:gap-6">
+      <div className="site-container grid min-h-16 grid-cols-[auto_1fr] items-center lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
         <Link
           href="/"
           aria-label={t("sjaAnalyzer")}
@@ -30,35 +38,44 @@ export default function Header() {
           className="inline-flex min-h-14 w-fit items-center gap-2"
         >
           <span
-            className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-sm"
+            className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-md"
             aria-hidden="true"
           >
             <ChartNoAxesColumn className="size-4" strokeWidth={2} />
           </span>
-          <span className="font-[family-name:var(--font-sja-display)] text-[1.65rem] leading-none font-bold tracking-tight">
+          <span className="text-[1.35rem] leading-none font-bold tracking-tight">
             SJA
           </span>
         </Link>
-        <nav
+        <NavigationMenu
           aria-label={workbench("primaryNavigation")}
-          className="col-span-2 row-start-2 flex justify-between gap-1 border-t md:col-span-1 md:col-start-2 md:row-start-1 md:h-full md:justify-center md:gap-6 md:border-t-0"
+          className="col-span-2 row-start-2 w-full max-w-none border-t py-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-0"
         >
-          {links.map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={
-                pathname === href || pathname.startsWith(href + "/")
-                  ? "page"
-                  : undefined
-              }
-              className="text-muted-foreground hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 border-transparent px-1.5 text-sm font-medium whitespace-nowrap md:px-0"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="col-start-2 row-start-1 flex items-center justify-end gap-0.5 md:col-start-3 md:gap-1">
+          <NavigationMenuList className="grid w-full grid-cols-5 gap-0.5 space-x-0 lg:flex lg:gap-1">
+            {links.map(([href, label]) => {
+              const active =
+                pathname === href || pathname.startsWith(href + "/");
+              return (
+                <NavigationMenuItem key={href} className="min-w-0">
+                  <NavigationMenuLink asChild active={active}>
+                    <Link
+                      href={href}
+                      className={cn(
+                        "hover:bg-accent hover:text-accent-foreground flex min-h-10 items-center justify-center rounded-md px-1 text-center text-xs leading-tight font-medium transition-colors lg:px-3 lg:text-sm",
+                        active
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {label}
+                    </Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              );
+            })}
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="col-start-2 row-start-1 flex items-center justify-end gap-0.5 lg:col-start-3 lg:gap-1">
           <Button
             asChild
             variant="ghost"

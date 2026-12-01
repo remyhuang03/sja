@@ -15,7 +15,7 @@ export default function Page() {
     <div className="site-container py-12 sm:py-16">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="mb-3 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+        <h1 className="mb-3 text-4xl font-semibold tracking-tight sm:text-5xl">
           {t("changelog")}
         </h1>
         <p className="text-muted-foreground">

@@ -16,7 +16,7 @@ export default function Page() {
   const sharing = useTranslations("sharing");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-5 py-12 sm:py-16 [&_h1]:mb-7 [&_h1]:border-b [&_h1]:pb-5 [&_h1]:font-serif [&_h1]:text-4xl [&_h1]:font-medium [&_h2]:pt-5 [&_h2]:text-xl [&_h3]:pt-2 [&_p]:leading-7">
+    <div className="mx-auto max-w-3xl space-y-4 px-5 py-12 sm:py-16 [&_h1]:mb-7 [&_h1]:border-b [&_h1]:pb-5 [&_h1]:text-4xl [&_h1]:font-semibold [&_h1]:tracking-tight [&_h2]:pt-5 [&_h2]:text-xl [&_h3]:pt-2 [&_p]:leading-7">
       <p className="text-muted-foreground text-sm">
         {t("effectiveDateSeptember82023")}
       </p>

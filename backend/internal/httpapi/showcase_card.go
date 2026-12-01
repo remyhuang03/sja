@@ -76,27 +76,27 @@ func renderShowcaseCard(title, description, latest string, count int, locale str
 	var card bytes.Buffer
 	card.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="224" viewBox="0 0 720 224" role="img"><title>`)
 	_ = xml.EscapeText(&card, []byte(title))
-	card.WriteString(`</title><rect x="0.5" y="0.5" width="719" height="223" rx="20" fill="#fffcf4" stroke="#d9d1c1"/><rect x="30" y="24" width="36" height="4" rx="2" fill="#184f41"/><g font-family="system-ui,sans-serif">`)
+	card.WriteString(`</title><rect x="0.5" y="0.5" width="719" height="223" rx="20" fill="#faf7ff" stroke="#ded5ec"/><rect x="30" y="24" width="36" height="4" rx="2" fill="#6c2bca"/><g font-family="system-ui,sans-serif">`)
 	text := func(start, content string) {
 		card.WriteString(start)
 		_ = xml.EscapeText(&card, []byte(content))
 		card.WriteString("</text>")
 	}
-	text(`<text x="30" y="61" font-size="28" font-weight="700" fill="#171e1a">`, clipCardLine(title, 39))
+	text(`<text x="30" y="61" font-size="28" font-weight="700" fill="#1d152b">`, clipCardLine(title, 39))
 	line, remainder := splitCardLine(showcaseExcerpt(description), 74)
 	if line != "" {
-		text(`<text x="30" y="105" font-size="17" fill="#555b51">`, line)
+		text(`<text x="30" y="105" font-size="17" fill="#5b506c">`, line)
 	}
 	if remainder != "" {
-		text(`<text x="30" y="132" font-size="17" fill="#555b51">`, clipCardLine(remainder, 74))
+		text(`<text x="30" y="132" font-size="17" fill="#5b506c">`, clipCardLine(remainder, 74))
 	}
 	if latest != "" {
-		card.WriteString(`<path d="M30 159H690" stroke="#d9d1c1"/>`)
-		text(`<text x="30" y="190" font-size="15" font-weight="600" fill="#184f41">`, clipCardLine(fmt.Sprintf(localize.Text(locale, "最新版本 %s"), latest), 55))
+		card.WriteString(`<path d="M30 159H690" stroke="#ded5ec"/>`)
+		text(`<text x="30" y="190" font-size="15" font-weight="600" fill="#6c2bca">`, clipCardLine(fmt.Sprintf(localize.Text(locale, "最新版本 %s"), latest), 55))
 		if count == 1 {
-			text(`<text x="690" y="190" text-anchor="end" font-size="15" fill="#555b51">`, localize.Text(locale, "1 份报告"))
+			text(`<text x="690" y="190" text-anchor="end" font-size="15" fill="#5b506c">`, localize.Text(locale, "1 份报告"))
 		} else if count > 1 {
-			text(`<text x="690" y="190" text-anchor="end" font-size="15" fill="#555b51">`, fmt.Sprintf(localize.Text(locale, "%d 份报告"), count))
+			text(`<text x="690" y="190" text-anchor="end" font-size="15" fill="#5b506c">`, fmt.Sprintf(localize.Text(locale, "%d 份报告"), count))
 		}
 	}
 	card.WriteString("</g></svg>")

@@ -16,9 +16,7 @@ export default async function Page({
     const content = await getTranslations("content");
     return (
       <div className="site-container py-12 sm:py-16">
-        <h1 className="mb-8 font-serif text-4xl font-medium">
-          {ui("latestNews")}
-        </h1>
+        <h1 className="mb-8 text-4xl font-semibold">{ui("latestNews")}</h1>
         <ul className="max-w-3xl divide-y border-y">
           {news.map((item) => (
             <li key={item.article}>
@@ -27,7 +25,7 @@ export default async function Page({
                 className="group flex items-baseline justify-between gap-4 py-5"
               >
                 <div>
-                  <h2 className="group-hover:text-primary font-medium">
+                  <h2 className="group-hover:text-primary font-semibold">
                     {content(item.titleKey)}
                   </h2>
                   <p className="text-muted-foreground mt-1 text-sm">

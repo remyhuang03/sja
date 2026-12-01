@@ -1,6 +1,7 @@
 "use client";
 
-import { History, LoaderCircle, ScrollText } from "lucide-react";
+import { ArrowRight, History, LoaderCircle, ScrollText } from "lucide-react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import {
@@ -11,7 +12,9 @@ import {
   useState,
 } from "react";
 import CloudSaveAction from "@/app/history/CloudSaveAction";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { useRequestJSON } from "@/lib/api";
 import {
   isReportImageURL,
@@ -48,12 +51,13 @@ export default function AnalyzeWorkspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
 
   const [loadInitialExample] = useState(openExample);
   const [example, setExample] = useState<"idle" | "loading" | "error">("idle");
   const exampleRequest = useRef<AbortController | null>(null);
 
-  const loadExample = useCallback(async () => {
+  const loadExample = useCallback(async (focusSubmit = false) => {
     exampleRequest.current?.abort();
     const request = new AbortController();
     exampleRequest.current = request;
@@ -72,6 +76,7 @@ export default function AnalyzeWorkspace({
         }),
       );
       setExample("idle");
+      if (focusSubmit) requestAnimationFrame(() => submit.current?.focus());
     } catch {
       if (!request.signal.aborted) setExample("error");
     } finally {
@@ -150,23 +155,23 @@ export default function AnalyzeWorkspace({
 
   return (
     <div className="site-container pt-8 pb-16 md:pt-12">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b pb-5 md:mb-8">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
         <div className="max-w-2xl space-y-2">
-          <h1 className="font-[family-name:var(--font-sja-display)] text-4xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {t("sjaProjectAnalyzer")}
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base">
             {t("analysisPageDescription")}
           </p>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="h-10">
           <Link href="/history">
             <History aria-hidden />
             {historyT("title")}
           </Link>
         </Button>
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
         <AnalyzeMenu
           file={file}
           onFileChange={(next) => {
@@ -178,6 +183,7 @@ export default function AnalyzeWorkspace({
           error={error}
           busy={busy}
           onSubmit={analyze}
+          submitRef={submit}
         />
         <p className="sr-only" role="status">
           {busy
@@ -218,45 +224,60 @@ export default function AnalyzeWorkspace({
             }
           />
         ) : (
-          <section
-            className="bg-card/60 flex min-h-64 flex-col items-start justify-end border p-5 sm:p-7"
-            aria-busy={busy}
-          >
-            {busy ? (
-              <LoaderCircle
-                aria-hidden
-                className="text-primary mb-4 size-7 motion-safe:animate-spin"
-              />
-            ) : (
-              <ScrollText aria-hidden className="text-primary mb-4 size-7" />
-            )}
-            <h2 className="text-xl font-semibold tracking-tight">
-              {busy ? t("analyzingYourProject") : t("analysisResults")}
-            </h2>
-            <p className="text-muted-foreground mt-1 max-w-md text-sm">
-              {busy
-                ? t("pleaseWaitWhileWeProcessYourProjectFile")
-                : t("analysisEmptyDescription")}
-            </p>
-            {!file && (
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-4"
-                disabled={example === "loading"}
-                onClick={() => void loadExample()}
-              >
-                {example === "loading"
-                  ? t("analysisExampleLoading")
-                  : t("analysisTryExample")}
-              </Button>
-            )}
-            {example === "error" && (
-              <p className="text-destructive mt-2 text-sm" role="alert">
-                {t("analysisExampleError")}
-              </p>
-            )}
-          </section>
+          <Card className="overflow-hidden shadow-sm" aria-busy={busy}>
+            <CardContent className="grid items-center gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
+              <div>
+                <div className="bg-accent text-accent-foreground mb-4 grid size-10 place-items-center rounded-lg">
+                  {busy ? (
+                    <LoaderCircle
+                      aria-hidden
+                      className="size-5 motion-safe:animate-spin"
+                    />
+                  ) : (
+                    <ScrollText aria-hidden className="size-5" />
+                  )}
+                </div>
+                <h2 className="text-xl font-semibold tracking-tight">
+                  {busy ? t("analyzingYourProject") : t("analysisResults")}
+                </h2>
+                <CardDescription className="mt-1 max-w-md leading-relaxed">
+                  {busy
+                    ? t("pleaseWaitWhileWeProcessYourProjectFile")
+                    : t("analysisEmptyDescription")}
+                </CardDescription>
+                {!file && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="mt-4 h-10 max-w-full whitespace-normal"
+                    disabled={example === "loading"}
+                    onClick={() => void loadExample(true)}
+                  >
+                    {example === "loading"
+                      ? t("analysisExampleLoading")
+                      : t("analysisTryExample")}
+                    <ArrowRight aria-hidden />
+                  </Button>
+                )}
+                {example === "error" && (
+                  <Alert className="mt-3" variant="destructive">
+                    <AlertDescription>
+                      {t("analysisExampleError")}
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+              {!file && (
+                <Image
+                  src="/samples/window-seat.png"
+                  alt=""
+                  width={480}
+                  height={360}
+                  className="hidden aspect-[4/3] h-auto w-full rounded-lg border object-cover [image-rendering:pixelated] lg:block"
+                />
+              )}
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

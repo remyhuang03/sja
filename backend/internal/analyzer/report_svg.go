@@ -120,9 +120,9 @@ func svgCategoryLabel(label string) string {
 func SVG(report Report, options SVGOptions) []byte {
 	keys := svgCategoryKeys(report, options)
 	text := func(message string) string { return html.EscapeString(localize.Text(options.Locale, message)) }
-	background, line, foreground, muted, track, accent := "#18241e", "#495b50", "#f4f3e8", "#c1cec5", "#35483c", "#a7cfb9"
+	background, line, foreground, muted, track, accent := "#211933", "#51436a", "#f6f0ff", "#c9bddc", "#3b2e51", "#bc9af9"
 	if options.Theme == "light" {
-		background, line, foreground, muted, track, accent = "#fbf8ef", "#d0d7cb", "#222a25", "#4a6054", "#e2e9de", "#184f41"
+		background, line, foreground, muted, track, accent = "#faf7ff", "#ded5ec", "#1d152b", "#5b506c", "#ece3f7", "#6c2bca"
 	}
 
 	height := 222

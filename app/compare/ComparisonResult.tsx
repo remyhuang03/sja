@@ -2,6 +2,8 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import type { Ref } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ProjectReport = {
@@ -84,7 +86,7 @@ function MatchLocations({
             {blockIds?.[index] && (
               <code
                 dir="ltr"
-                className="text-muted-foreground mt-1 block font-mono text-xs select-all"
+                className="text-muted-foreground mt-1 block font-mono text-xs break-all select-all"
               >
                 {blockIds[index]}
               </code>
@@ -107,12 +109,13 @@ function FragmentList({ fragments }: { fragments: Fragment[] }) {
         <li key={index} className="space-y-3 py-4 first:pt-0">
           <div className="flex flex-wrap gap-2" dir="ltr">
             {fragment.opcodes.map((opcode, index) => (
-              <code
+              <Badge
                 key={index}
-                className="bg-primary/10 text-primary rounded px-2 py-1 text-xs wrap-anywhere"
+                variant="secondary"
+                className="min-w-0 font-mono font-medium wrap-anywhere"
               >
-                {opcode}
-              </code>
+                <code>{opcode}</code>
+              </Badge>
             ))}
           </div>
           <p className="text-muted-foreground text-sm">
@@ -159,11 +162,11 @@ function AssetList({
               key={`${asset.kind}-${asset.fingerprint}`}
               className="space-y-2 py-4 first:pt-0"
             >
-              <span className="bg-muted text-muted-foreground inline-block rounded px-2 py-1 text-xs">
+              <Badge variant="secondary">
                 {asset.kind === "sound"
                   ? t("compareSound")
                   : t("compareCostume")}
-              </span>
+              </Badge>
               <MatchLocations values={[asset.left_name, asset.right_name]} />
             </li>
           ))}
@@ -197,10 +200,7 @@ export function ComparisonResult({
       : "—";
 
   return (
-    <section
-      className="border-primary space-y-7 border-t-2 pt-6"
-      aria-labelledby="comparison-results"
-    >
+    <section className="space-y-5" aria-labelledby="comparison-results">
       <div className="space-y-2">
         <h2
           id="comparison-results"
@@ -214,8 +214,8 @@ export function ComparisonResult({
           {t("compareInterpretation")}
         </p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(12rem,1fr)_2.5fr]">
-        <div className="bg-primary text-primary-foreground p-5">
+      <Card className="grid overflow-hidden shadow-none lg:grid-cols-[minmax(12rem,1fr)_2.5fr]">
+        <div className="bg-primary/8 text-primary border-b p-5 sm:px-6 lg:border-e lg:border-b-0">
           <p className="text-sm font-medium">{t("compareCodeScore")}</p>
           <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
             {hasCode
@@ -226,7 +226,7 @@ export function ComparisonResult({
               : t("compareUnavailable")}
           </p>
         </div>
-        <dl className="border-border grid gap-4 border-y px-1 py-5 sm:grid-cols-3">
+        <dl className="grid gap-4 p-5 sm:grid-cols-3 sm:px-6">
           <Score
             label={t("compareStructure")}
             value={hasCode ? data.structure_similarity : null}
@@ -240,94 +240,107 @@ export function ComparisonResult({
             value={data.asset_similarity ?? null}
           />
         </dl>
-      </div>
+      </Card>
 
-      <table className="w-full table-fixed text-left text-sm tabular-nums">
-        <caption className="sr-only">{t("compareProjectMetrics")}</caption>
-        <thead>
-          <tr className="text-muted-foreground">
-            <th scope="col" className="w-1/3 py-2 pr-2 font-medium">
-              {t("metric")}
-            </th>
-            {filenames.map((filename, index) => (
-              <th scope="col" key={index} className="px-2 py-2 font-medium">
-                {index === 0 ? t("originalProject") : t("comparisonProject")}
-                <span
-                  className="text-foreground mt-1 block wrap-anywhere"
-                  dir="auto"
+      <Card className="overflow-hidden shadow-none">
+        <table className="w-full table-fixed text-start text-sm tabular-nums [&_td]:px-2 sm:[&_td]:px-4 [&_th]:text-start">
+          <caption className="sr-only">{t("compareProjectMetrics")}</caption>
+          <thead className="bg-muted/40">
+            <tr className="text-muted-foreground">
+              <th scope="col" className="w-1/3 p-3 font-medium sm:px-5">
+                {t("metric")}
+              </th>
+              {filenames.map((filename, index) => (
+                <th
+                  scope="col"
+                  key={index}
+                  className="px-2 py-2 font-medium sm:px-4"
                 >
-                  {filename}
-                </span>
-              </th>
+                  {index === 0 ? t("originalProject") : t("comparisonProject")}
+                  <span
+                    className="text-foreground mt-1 block wrap-anywhere"
+                    dir="auto"
+                  >
+                    {filename}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-border divide-y border-t">
+            {coverage && (
+              <tr>
+                <th scope="row" className="p-3 font-medium sm:px-5">
+                  {t("compareCoverage")}
+                </th>
+                <td className="px-2">
+                  {perSide(coverage.matched, coverage.left)}{" "}
+                  <span className="text-muted-foreground">
+                    ({coverage.matched}/{coverage.left})
+                  </span>
+                </td>
+                <td className="px-2">
+                  {perSide(coverage.matched, coverage.right)}{" "}
+                  <span className="text-muted-foreground">
+                    ({coverage.matched}/{coverage.right})
+                  </span>
+                </td>
+              </tr>
+            )}
+            {(
+              [
+                ["total_block_count", t("blocks")],
+                ["total_paragraph_count", t("scripts")],
+                ["sprite_count", t("sprites")],
+              ] as const
+            ).map(([key, label]) => (
+              <tr key={key}>
+                <th scope="row" className="p-3 font-medium sm:px-5">
+                  {label}
+                </th>
+                <td className="px-2">{format.number(data.left[key])}</td>
+                <td className="px-2">{format.number(data.right[key])}</td>
+              </tr>
             ))}
-          </tr>
-        </thead>
-        <tbody className="divide-border divide-y border-y">
-          {coverage && (
-            <tr>
-              <th scope="row" className="py-3 pr-2 font-medium">
-                {t("compareCoverage")}
-              </th>
-              <td className="px-2">
-                {perSide(coverage.matched, coverage.left)}{" "}
-                <span className="text-muted-foreground">
-                  ({coverage.matched}/{coverage.left})
-                </span>
-              </td>
-              <td className="px-2">
-                {perSide(coverage.matched, coverage.right)}{" "}
-                <span className="text-muted-foreground">
-                  ({coverage.matched}/{coverage.right})
-                </span>
-              </td>
-            </tr>
-          )}
-          {(
-            [
-              ["total_block_count", t("blocks")],
-              ["total_paragraph_count", t("scripts")],
-              ["sprite_count", t("sprites")],
-            ] as const
-          ).map(([key, label]) => (
-            <tr key={key}>
-              <th scope="row" className="py-3 pr-2 font-medium">
-                {label}
-              </th>
-              <td className="px-2">{format.number(data.left[key])}</td>
-              <td className="px-2">{format.number(data.right[key])}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </Card>
 
-      <Tabs defaultValue="code" className="space-y-4">
-        <TabsList
-          aria-label={t("compareEvidence")}
-          className="h-auto max-w-full flex-wrap justify-start gap-1"
-        >
-          <TabsTrigger value="code">{t("compareFragments")}</TabsTrigger>
-          <TabsTrigger value="assets">{t("compareAssets")}</TabsTrigger>
-          <TabsTrigger value="method">{t("compareMethod")}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="code" className="space-y-4">
-          {fragments.length > 0 && (
-            <p className="text-muted-foreground text-sm">
-              {t("compareFragmentHint")}
-            </p>
-          )}
-          <FragmentList fragments={fragments} />
-        </TabsContent>
-        <TabsContent value="assets">
-          <AssetList assets={assets} coverage={data.asset_coverage} />
-        </TabsContent>
-        <TabsContent
-          value="method"
-          className="text-muted-foreground max-w-3xl space-y-3 text-sm leading-relaxed"
-        >
-          <p>{t("compareCodeMethod")}</p>
-          <p>{t("compareMediaMethod")}</p>
-        </TabsContent>
-      </Tabs>
+      <Card className="shadow-none">
+        <Tabs defaultValue="code">
+          <CardHeader className="space-y-3 border-b p-4 sm:px-6">
+            <h3 className="font-semibold">{t("compareEvidence")}</h3>
+            <TabsList
+              aria-label={t("compareEvidence")}
+              className="h-auto w-fit max-w-full flex-wrap justify-start gap-1 [&_[role=tab]]:min-h-9"
+            >
+              <TabsTrigger value="code">{t("compareFragments")}</TabsTrigger>
+              <TabsTrigger value="assets">{t("compareAssets")}</TabsTrigger>
+              <TabsTrigger value="method">{t("compareMethod")}</TabsTrigger>
+            </TabsList>
+          </CardHeader>
+          <CardContent className="p-4 sm:px-6">
+            <TabsContent value="code" className="mt-0 space-y-4">
+              {fragments.length > 0 && (
+                <p className="text-muted-foreground text-sm">
+                  {t("compareFragmentHint")}
+                </p>
+              )}
+              <FragmentList fragments={fragments} />
+            </TabsContent>
+            <TabsContent value="assets" className="mt-0">
+              <AssetList assets={assets} coverage={data.asset_coverage} />
+            </TabsContent>
+            <TabsContent
+              value="method"
+              className="text-muted-foreground mt-0 max-w-3xl space-y-3 text-sm leading-relaxed"
+            >
+              <p>{t("compareCodeMethod")}</p>
+              <p>{t("compareMediaMethod")}</p>
+            </TabsContent>
+          </CardContent>
+        </Tabs>
+      </Card>
     </section>
   );
 }
