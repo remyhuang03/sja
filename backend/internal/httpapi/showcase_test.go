@@ -122,7 +122,8 @@ func TestShowcasePublishingAndVersionSnapshots(t *testing.T) {
 	}
 	v1 := versions[0]
 	if v1.ID != versions[1].ID || v1.Report == nil || v1.Report.TotalBlockCount != 42 ||
-		len(v1.Report.CategoryCount) > 35 || v1.Settings == nil || v1.Settings.Mode != "summary" || v1.Settings.Details != "extended" {
+		len(v1.Report.CategoryCount) > 35 || v1.Settings == nil || v1.Settings.Mode != "summary" ||
+		v1.Settings.Details == nil || *v1.Settings.Details != "extended" {
 		t.Fatal("snapshot was not repeatable or lost trusted report settings")
 	}
 	status(call("POST", private+"/versions", strings.Replace(body, "Public notes", "Different notes", 1), owner), 409)

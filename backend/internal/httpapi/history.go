@@ -146,7 +146,10 @@ func parseHistoryCursor(value string) (*store.HistoryCursor, bool) {
 }
 
 func validHistorySettings(settings *store.HistoryImageSettings) bool {
-	if settings.Mode == "" || settings.Order == "" || settings.Theme == "" || (settings.Details != "" && settings.Details != "basic" && settings.Details != "extended") {
+	if settings.Mode == "" || settings.Order == "" || settings.Theme == "" {
+		return false
+	}
+	if details := settings.Details; details != nil && *details != "basic" && *details != "extended" {
 		return false
 	}
 	values := map[string]string{"is_high_rank_cate": settings.Mode, "is_sort": settings.Order, "report_theme": settings.Theme}

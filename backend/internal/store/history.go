@@ -18,10 +18,10 @@ type HistoryItem struct {
 }
 
 type HistoryImageSettings struct {
-	Mode    string `json:"mode"`
-	Order   string `json:"order"`
-	Theme   string `json:"theme"`
-	Details string `json:"details,omitempty"`
+	Mode    string  `json:"mode"`
+	Order   string  `json:"order"`
+	Theme   string  `json:"theme"`
+	Details *string `json:"details,omitempty"`
 }
 
 type HistoryCursor struct {

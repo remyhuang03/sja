@@ -357,7 +357,10 @@ func (s *Server) showcaseVersionImage(w http.ResponseWriter, r *http.Request, ac
 	}
 	options := analyzer.SVGOptions{Mode: "top12", Order: "desc", Theme: "light", Locale: localize.Locale(r)}
 	if settings := version.Settings; settings != nil {
-		options.Mode, options.Order, options.Theme, options.Details = settings.Mode, settings.Order, settings.Theme, settings.Details
+		options.Mode, options.Order, options.Theme = settings.Mode, settings.Order, settings.Theme
+		if settings.Details != nil {
+			options.Details = *settings.Details
+		}
 	}
 	svg := analyzer.SVG(analyzer.SVGStats(*version.Report), options)
 	reportHeaders(w, "no-store")

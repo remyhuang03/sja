@@ -209,6 +209,7 @@ func TestAccountHistoryFlow(t *testing.T) {
 	status(save(claim(bound.SaveToken, "Already owned", ""), secondUser, bound.Owner), 404)
 	status(save(claim(first.SaveToken, "Too long"+strings.Repeat("界", 160), ""), firstUser, first.Owner), 400)
 	status(save(claim(first.SaveToken, "Invalid style", `{"mode":"0","order":"asc","theme":"light"}`), firstUser, first.Owner), 400)
+	status(save(claim(first.SaveToken, "Invalid details", `{"mode":"top12","order":"asc","theme":"light","details":""}`), firstUser, first.Owner), 400)
 	record := historyPayload{}
 	rec := save(claim(first.SaveToken, "Original", ""), firstUser, first.Owner, second.Owner)
 	status(rec, 200)
