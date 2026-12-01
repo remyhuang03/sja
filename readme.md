@@ -1,12 +1,12 @@
-# SJA Plus frontend
+# SJA Plus
 
-SJA Plus analyzes and compares Scratch projects. The production site is [sja.remya.top](https://sja.remya.top).
+SJA Plus analyzes and compares block-based projects. The production site is [sja.remya.top](https://sja.remya.top).
 
-This repository contains the Next.js application, shadcn/ui components, and static content. The adjacent [sja-backend](https://github.com/remyhuang03/sja-backend) repository owns analysis, comparison, SVG reports, showcase submissions, review, and PostgreSQL access.
+The Next.js application lives at the repository root. The [Go backend](backend/README.md) in `backend/` handles project parsing, reports, comparison, moderation, and PostgreSQL access. The former `sja-frontend` repository URL redirects here.
 
 ## Run with Docker
 
-Clone both repositories into the same parent directory, then run here:
+Clone this repository and run the following commands from its root.
 
 ```sh
 cp .env.example .env
@@ -31,18 +31,21 @@ npm run build
 
 `API_INTERNAL_URL` is read when starting the development server or building. Production images default to `http://backend:8080`. The public deployment uses Caddy to send `/api/*` directly to Go and all other requests to Next.js.
 
+Run `go vet ./...` and `go test -race ./...` from `backend/` for API changes. See the [backend guide](backend/README.md) for PostgreSQL integration tests.
+
 ## Internationalization
 
 The site supports Simplified Chinese (`zh`, the default), Traditional Chinese (`zh-Hant`), English (`en`), and Japanese (`ja`) through `next-intl`. The header selector stores the choice in the `sja_locale` cookie for one year. Server rendering, metadata, client components, API messages, and newly generated reports use that preference. Existing URLs and query parameters are preserved; the site does not add locale path prefixes. Reports retain the language selected when they were generated.
 
-Translations live in `messages/{zh,zh-Hant,en,ja}.json`. Keep keys stable and update all four catalogs together. The `ui` namespace contains interface and legal text, `content` contains news summaries and changelog entries, and `articles` contains localized Markdown. English article source files are retained under `data/news/md-articles`. Proper names and user-submitted content are not automatically translated. API/report catalogs live in the backend repository.
+Translations live in `messages/{zh,zh-Hant,en,ja}.json`. Keep keys stable and update all four catalogs together. The `ui` namespace contains interface and legal text, `content` contains news summaries and changelog entries, and `articles` contains localized Markdown. English article source files are retained under `data/news/md-articles`. Proper names and user-submitted content are kept as supplied. API and SVG report catalogs live in `backend/internal/localize`.
 
 `npm run check:i18n` checks catalog parity, message syntax, interpolation variables, and message references. Write technical documentation and source comments in English; translated interface content belongs in the locale catalogs.
 
 ## Features and data handling
 
-- Analyze SB3, CC3, and JSON projects and generate sortable SVG reports.
-- Compare block types and connections. Scores do not compare assets or prove plagiarism.
+- Analyze local Scratch, Gandi IDE, TurboWarp, PenguinMod, and Codemao Kitten exports. See the [supported formats](docs/project-formats.md) for editor versions and parsing details.
+- Customize analysis reports and share or download the resulting SVG.
+- Compare local block structure and types, inspect matching fragments and coverage in both directions, and review media matches separately. Treat the results as leads for reviewing the original projects.
 - Submit showcase images and links; administrators review them at `/project-display-review` using the review key.
 - Submit resource websites at `/nav/submit`; the website tab of `/project-display-review` approves or rejects them.
 - Edit showcase cards in place, with image cropping and a floating multiple-link editor.

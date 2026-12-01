@@ -77,10 +77,6 @@ export default function Home() {
     <div className="mx-auto max-w-6xl px-6 sm:px-10">
       <section className="grid items-center gap-8 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
         <div>
-          <p className="text-muted-foreground mb-6 flex items-center gap-3 text-xs font-medium tracking-[0.16em]">
-            <span className="bg-primary h-1.5 w-1.5 rounded-full" />
-            {t("homeEyebrow")}
-          </p>
           <h1 className="max-w-2xl text-4xl leading-[1.15] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
             {t("homeTitle")}
             <br />
@@ -112,8 +108,8 @@ export default function Home() {
               </Link>
             </Button>
           </div>
-          <p className="text-muted-foreground mt-6 font-mono text-xs tracking-wide">
-            .sb3 / .cc3 / .json
+          <p className="text-muted-foreground mt-6 max-w-md text-sm leading-relaxed">
+            {t("homeSupportedEditors")}
           </p>
         </div>
         <div className="text-foreground mx-auto hidden w-full max-w-sm sm:block lg:max-w-none">

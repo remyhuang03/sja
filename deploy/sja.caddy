@@ -1,7 +1,7 @@
 sja.remya.top {
     encode zstd gzip
     request_body {
-        max_size 100MB
+        max_size 97MiB
     }
     handle /api/* {
         reverse_proxy 127.0.0.1:3031

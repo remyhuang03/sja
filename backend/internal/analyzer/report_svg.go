@@ -1,0 +1,149 @@
+package analyzer
+
+import (
+	"fmt"
+	"html"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/remyhuang03/sja/backend/internal/localize"
+)
+
+type SVGOptions struct {
+	Mode   string
+	Order  string
+	Theme  string
+	Locale string
+}
+
+type CategoryLabel struct {
+	Label string `json:"label"`
+	Color string `json:"color"`
+}
+
+func CategoryLabels(report Report, locale string) map[string]CategoryLabel {
+	labels := make(map[string]CategoryLabel)
+	for id, count := range report.CategoryCount {
+		if category := categories[id]; count > 0 && len(category) >= 2 {
+			labels[id] = CategoryLabel{Label: localize.Text(locale, category[0]), Color: "#" + category[1]}
+		}
+	}
+	return labels
+}
+
+func svgCategoryKeys(report Report, options SVGOptions) []string {
+	if options.Mode == "summary" {
+		return nil
+	}
+	var keys []string
+	if options.Mode == "classic" {
+		keys = []string{"motion", "looks", "sound", "event", "control", "sensing", "operator", "data", "procedures", "pen", "canvas"}
+	} else {
+		for key, count := range report.CategoryCount {
+			if count > 0 {
+				keys = append(keys, key)
+			}
+		}
+		capacity := 12
+		if options.Mode == "top24" {
+			capacity = 24
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			if report.CategoryCount[keys[i]] == report.CategoryCount[keys[j]] {
+				return keys[i] < keys[j]
+			}
+			return report.CategoryCount[keys[i]] > report.CategoryCount[keys[j]]
+		})
+		keys = keys[:min(len(keys), capacity)]
+	}
+	if options.Order == "none" {
+		if options.Mode != "classic" {
+			slices.Sort(keys)
+		}
+	} else {
+		sort.SliceStable(keys, func(i, j int) bool {
+			a, b := report.CategoryCount[keys[i]], report.CategoryCount[keys[j]]
+			if a == b {
+				return keys[i] < keys[j]
+			}
+			if options.Order == "asc" {
+				return a < b
+			}
+			return a > b
+		})
+	}
+	return keys
+}
+
+// A project-provided category ID may contain long text or characters invalid in XML.
+func svgCategoryLabel(label string) string {
+	label = strings.Map(func(r rune) rune {
+		if (r < 0x20 && r != '\n' && r != '\r' && r != '\t') || r == 0xFFFE || r == 0xFFFF {
+			return '�'
+		}
+		if r == '\n' || r == '\r' || r == '\t' {
+			return ' '
+		}
+		return r
+	}, label)
+	count := 0
+	for offset := range label {
+		if count == 16 {
+			label = label[:offset] + "…"
+			break
+		}
+		count++
+	}
+	return html.EscapeString(label)
+}
+
+func SVG(report Report, options SVGOptions) []byte {
+	keys := svgCategoryKeys(report, options)
+	text := func(message string) string { return html.EscapeString(localize.Text(options.Locale, message)) }
+	background, panel, foreground, muted, track, accent := "#19172a", "#25223b", "#f7f4ff", "#c0b7d4", "#393454", "#bba2ff"
+	if options.Theme == "light" {
+		background, panel, foreground, muted, track, accent = "#f7f4ff", "#ede7fc", "#211733", "#564665", "#ded3ee", "#7045c6"
+	}
+
+	height := 222
+	if len(keys) > 0 {
+		height = 248 + len(keys)*28
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="%d" viewBox="0 0 720 %d" role="img"><title>%s</title><rect width="720" height="%d" rx="20" fill="%s"/><g font-family="system-ui, sans-serif" fill="%s">`, height, height, text("SJA 作品分析报告"), height, background, foreground)
+	size := fmt.Sprintf("%d B", report.FileSize)
+	if report.FileSize >= 1<<20 {
+		size = fmt.Sprintf("%.2f MiB", float64(report.FileSize)/(1<<20))
+	}
+	fmt.Fprintf(&b, `<text x="32" y="52" font-size="26" font-weight="700">%s</text><text x="32" y="80" font-size="14" fill="%s">%s · %s %d · %s %d · %s %d</text>`, text("SJA 作品分析报告"), muted, size, text("角色"), report.SpriteCount, text("造型与背景"), report.CostumeCount, text("音效"), report.SoundCount)
+	for i, metric := range []struct {
+		label  string
+		total  int
+		active int
+	}{
+		{"积木", report.TotalBlockCount, report.ValidBlockCount},
+		{"脚本", report.TotalParagraphCount, report.ValidParagraphCount},
+	} {
+		x := 32 + i*336
+		fmt.Fprintf(&b, `<rect x="%d" y="108" width="320" height="82" rx="12" fill="%s"/><text x="%d" y="136" font-size="14" fill="%s">%s</text><text x="%d" y="172" font-size="25" font-weight="700">%d</text><text x="%d" y="172" text-anchor="end" font-size="14" fill="%s">%s %d</text>`, x, panel, x+16, muted, text(metric.label), x+16, metric.total, x+304, accent, text("有效"), metric.active)
+	}
+	if len(keys) > 0 {
+		fmt.Fprintf(&b, `<text x="32" y="227" font-size="14" font-weight="600" fill="%s">%s</text>`, muted, text("分类统计"))
+	}
+	for i, key := range keys {
+		label := key
+		if category := categories[key]; len(category) > 0 {
+			label = localize.Text(options.Locale, category[0])
+		}
+		y := 254 + i*28
+		count := report.CategoryCount[key]
+		width := 0
+		if count > 0 && report.TotalBlockCount > 0 {
+			width = max(3, 378*count/report.TotalBlockCount)
+		}
+		fmt.Fprintf(&b, `<text x="32" y="%d" font-size="13">%s</text><rect x="243" y="%d" width="378" height="8" rx="4" fill="%s"/><rect x="243" y="%d" width="%d" height="8" rx="4" fill="%s"/><text x="688" y="%d" text-anchor="end" font-size="13">%d</text>`, y, svgCategoryLabel(label), y-9, track, y-9, width, accent, y, count)
+	}
+	b.WriteString(`</g></svg>`)
+	return []byte(b.String())
+}

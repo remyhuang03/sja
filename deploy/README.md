@@ -19,11 +19,11 @@ Next.js listens on `127.0.0.1:3030`; Go listens on `127.0.0.1:3031`. Host Caddy 
 
 ## GitHub Actions
 
-Each repository runs its own CI. Pull requests run verification and image builds. Pushes to `main` and manual workflow runs on `main` deploy the corresponding service after verification succeeds.
+The `remyhuang03/sja` repository runs frontend and backend verification in parallel. Pull requests build both images after verification. Pushes to `main` and manual workflow runs on `main` build both images and deploy the backend followed by the frontend.
 
 Frontend checks cover lint, types, translation catalogs, production build, and production dependency audit. Backend checks cover formatting, `go vet`, race tests, and integration tests against PostgreSQL. GitHub runners build images tagged with the full commit SHA and stream them to the server over SSH. The server needs no GitHub repository or container registry token.
 
-Configure these values in both repositories:
+Configure these values in `remyhuang03/sja`.
 
 | Type | Name | Purpose |
 | --- | --- | --- |
